@@ -119,7 +119,7 @@ $("save").onclick = () => {
 
 $("cancel").onclick = () => $("form").style.display = "none";
 $("add").onclick = () => openForm(null);
-$("q").oninput = render;if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
+  $("q").oninput = render; if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
   $("bk").onclick = () => {
   store("readonly").getAll().onsuccess = e => {
     const blob = new Blob([JSON.stringify(e.target.result)], { type: "application/json" });
