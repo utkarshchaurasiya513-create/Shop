@@ -118,7 +118,7 @@ $("save").onclick = () => {
 
 $("cancel").onclick = () => $("form").style.display = "none";
 $("add").onclick = () => openForm(null);
-$("q").oninput = render;
+$("q").oninput = render;if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
 </script>
 </body>
 </html>
