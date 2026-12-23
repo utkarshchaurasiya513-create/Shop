@@ -24,6 +24,7 @@
 <body>
 <header>दुकान के दाम</header>
 <input id="q" placeholder="सामान खोजें">
+  <div style="padding:8px"><button id="bk">बैकअप सेव करें</button> <button id="rs">बैकअप वापस लाएं</button><input type="file" id="rf" accept=".json" style="display:none"></div>
 <div id="list"></div>
 <button id="add">+</button>
 
@@ -119,6 +120,28 @@ $("save").onclick = () => {
 $("cancel").onclick = () => $("form").style.display = "none";
 $("add").onclick = () => openForm(null);
 $("q").oninput = render;if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
+  $("bk").onclick = () => {
+  store("readonly").getAll().onsuccess = e => {
+    const blob = new Blob([JSON.stringify(e.target.result)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "dukaan-backup.json";
+    a.click();
+  };
+};
+$("rs").onclick = () => $("rf").click();
+$("rf").onchange = e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    const items = JSON.parse(r.result);
+    const s = store("readwrite");
+    items.forEach(i => s.put(i));
+    s.transaction.oncomplete = () => { alert("वापस आ गया"); render(); };
+  };
+  r.readAsText(f);
+};
 </script>
 </body>
 </html>
