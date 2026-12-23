@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>दुकान के दाम</title>
+<style>
+  body { font-family: sans-serif; margin: 0; background: #f4f4f4; }
+  header { background: #1565c0; color: #fff; padding: 12px; font-size: 20px; }
+  #q { width: 94%; margin: 8px 3%; padding: 10px; font-size: 16px; }
+  .row { display: flex; align-items: center; background: #fff; margin: 6px; padding: 8px; border-radius: 8px; }
+  .row img { width: 56px; height: 56px; object-fit: cover; border-radius: 6px; margin-right: 12px; background: #ddd; }
+  .name { font-size: 17px; }
+  .price { color: #2e7d32; font-weight: bold; }
+  .stock { color: #555; font-size: 14px; }
+  #add { position: fixed; right: 16px; bottom: 16px; width: 56px; height: 56px; border-radius: 28px; border: 0; background: #1565c0; color: #fff; font-size: 30px; }
+  #form { display: none; position: fixed; inset: 0; background: #fff; padding: 16px; overflow: auto; }
+  #form input { width: 100%; padding: 10px; margin: 8px 0; font-size: 16px; box-sizing: border-box; }
+  #form button { padding: 12px 20px; font-size: 16px; margin-right: 8px; }
+  #prev { width: 120px; height: 120px; object-fit: cover; }
+  #info { background: #e3f2fd; padding: 10px; border-radius: 8px; margin: 8px 0; }
+</style>
+</head>
+<body>
+<header>दुकान के दाम</header>
+<input id="q" placeholder="सामान खोजें">
+<div id="list"></div>
+<button id="add">+</button>
+
+<div id="form">
+  <h3 id="ftitle">नया सामान</h3>
+  <img id="prev"><br>
+  <input type="file" id="photo" accept="image/*" capture="environment">
+  <input id="name" placeholder="सामान का नाम">
+  <input id="price" type="number" placeholder="दाम (₹)">
+  <div id="info"></div>
+  <input id="came" type="number" placeholder="कितने पीस आए (नए)">
+  <input id="went" type="number" placeholder="कितने पीस गए (नए)">
+  <button id="save">सेव करें</button>
+  <button id="cancel">रद्द करें</button>
+</div>
+
+<script>
+let db, editId = null, photoData = "", cur = null;
+const $ = id => document.getElementById(id);
+
+const req = indexedDB.open("shop", 1);
+req.onupgradeneeded = e => e.target.result.createObjectStore("items", { keyPath: "id", autoIncrement: true });
+req.onsuccess = e => { db = e.target.result; render(); };
+
+function store(mode) { return db.transaction("items", mode).objectStore("items"); }
+
+function render() {
+  const q = $("q").value.trim().toLowerCase();
+  store("readonly").getAll().onsuccess = e => {
+    const items = e.target.result
+      .filter(i => i.name.toLowerCase().includes(q))
+      .sort((a, b) => a.name.localeCompare(b.name));
+    $("list").innerHTML = "";
+    items.forEach(i => {
+      const came = i.came || 0, went = i.went || 0;
+      const d = document.createElement("div");
+      d.className = "row";
+      d.innerHTML = `<img src="${i.photo || ""}"><div><div class="name"></div><div class="price">₹${i.price}</div><div class="stock">बचा: ${came - went} पीस</div></div>`;
+      d.querySelector(".name").textContent = i.name;
+      d.onclick = () => openForm(i);
+      $("list").appendChild(d);
+    });
+  };
+}
+
+function openForm(i) {
+  cur = i;
+  editId = i ? i.id : null;
+  $("ftitle").textContent = i ? "बदलाव करें" : "नया सामान";
+  $("name").value = i ? i.name : "";
+  $("price").value = i ? i.price : "";
+  $("came").value = "";
+  $("went").value = "";
+  const came = i ? (i.came || 0) : 0, went = i ? (i.went || 0) : 0;
+  $("info").textContent = `अब तक आए: ${came} | गए: ${went} | बचा: ${came - went}`;
+  photoData = i ? i.photo : "";
+  $("prev").src = photoData || "";
+  $("form").style.display = "block";
+}
+
+$("photo").onchange = e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  const img = new Image();
+  img.onload = () => {
+    const c = document.createElement("canvas");
+    c.width = c.height = 200;
+    c.getContext("2d").drawImage(img, 0, 0, 200, 200);
+    photoData = c.toDataURL("image/jpeg", 0.7);
+    $("prev").src = photoData;
+  };
+  img.src = URL.createObjectURL(f);
+};
+
+$("save").onclick = () => {
+  const name = $("name").value.trim();
+  const price = parseFloat($("price").value);
+  if (!name || isNaN(price)) return alert("नाम और दाम भरें");
+  const addCame = parseInt($("came").value) || 0;
+  const addWent = parseInt($("went").value) || 0;
+  const item = {
+    name, price, photo: photoData,
+    came: (cur ? (cur.came || 0) : 0) + addCame,
+    went: (cur ? (cur.went || 0) : 0) + addWent
+  };
+  if (editId) item.id = editId;
+  store("readwrite").put(item).onsuccess = () => {
+    $("form").style.display = "none";
+    render();
+  };
+};
+
+$("cancel").onclick = () => $("form").style.display = "none";
+$("add").onclick = () => openForm(null);
+$("q").oninput = render;
+</script>
+</body>
+</html>
