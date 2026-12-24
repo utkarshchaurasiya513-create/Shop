@@ -4,30 +4,38 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>दुकान के दाम</title>
-  <link rel="manifest" href="manifest.json">
+<link rel="manifest" href="manifest.json">
 <style>
-  body { font-family: sans-serif; margin: 0; background: #f4f4f4; }
+  body { font-family: sans-serif; margin: 0; background: #f4f4f4; padding-bottom: 80px; }
   header { background: #1565c0; color: #fff; padding: 12px; font-size: 20px; }
-  #q { width: 94%; margin: 8px 3%; padding: 10px; font-size: 16px; }
+  #q { width: 94%; margin: 8px 3%; padding: 10px; font-size: 16px; box-sizing: border-box; }
   .row { display: flex; align-items: center; background: #fff; margin: 6px; padding: 8px; border-radius: 8px; }
   .row img { width: 56px; height: 56px; object-fit: cover; border-radius: 6px; margin-right: 12px; background: #ddd; }
+  .mid { flex: 1; }
   .name { font-size: 17px; }
   .price { color: #2e7d32; font-weight: bold; }
   .stock { color: #555; font-size: 14px; }
-  #add { position: fixed; right: 16px; bottom: 16px; width: 56px; height: 56px; border-radius: 28px; border: 0; background: #1565c0; color: #fff; font-size: 30px; }
-  #form { display: none; position: fixed; inset: 0; background: #fff; padding: 16px; overflow: auto; }
-  #form input { width: 100%; padding: 10px; margin: 8px 0; font-size: 16px; box-sizing: border-box; }
-  #form button { padding: 12px 20px; font-size: 16px; margin-right: 8px; }
+  .low { color: red; font-weight: bold; }
+  .addb { padding: 10px 12px; font-size: 14px; border: 0; border-radius: 8px; background: #2e7d32; color: #fff; }
+  #add { position: fixed; right: 16px; bottom: 76px; width: 56px; height: 56px; border-radius: 28px; border: 0; background: #1565c0; color: #fff; font-size: 30px; }
+  #bar { display: none; position: fixed; left: 0; right: 0; bottom: 0; background: #2e7d32; color: #fff; padding: 16px; font-size: 18px; }
+  #form, #bill { display: none; position: fixed; inset: 0; background: #fff; padding: 16px; overflow: auto; }
+  #form input, #bill input { width: 100%; padding: 10px; margin: 8px 0; font-size: 16px; box-sizing: border-box; }
+  #form button, #bill button { padding: 12px 20px; font-size: 16px; margin: 4px 8px 4px 0; }
   #prev { width: 120px; height: 120px; object-fit: cover; }
   #info { background: #e3f2fd; padding: 10px; border-radius: 8px; margin: 8px 0; }
+  .line { display: flex; align-items: center; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #ddd; }
+  .line button { padding: 6px 12px; margin: 0 4px; }
+  #total { font-size: 22px; font-weight: bold; margin: 12px 0; }
 </style>
 </head>
 <body>
 <header>दुकान के दाम</header>
 <input id="q" placeholder="सामान खोजें">
-  <div style="padding:8px"><button id="bk">बैकअप सेव करें</button> <button id="rs">बैकअप वापस लाएं</button><input type="file" id="rf" accept=".json" style="display:none"></div>
+<div style="padding:8px"><button id="bk">बैकअप सेव करें</button> <button id="rs">बैकअप वापस लाएं</button><input type="file" id="rf" accept=".json" style="display:none"></div>
 <div id="list"></div>
 <button id="add">+</button>
+<div id="bar"></div>
 
 <div id="form">
   <h3 id="ftitle">नया सामान</h3>
@@ -42,8 +50,19 @@
   <button id="cancel">रद्द करें</button>
 </div>
 
+<div id="bill">
+  <h3>बिल</h3>
+  <div id="lines"></div>
+  <div id="total"></div>
+  <input id="phone" type="tel" placeholder="ग्राहक का मोबाइल नंबर (ज़रूरी नहीं)">
+  <button id="wa" style="background:#25d366;color:#fff;border:0;border-radius:8px">व्हाट्सऐप पर भेजें</button>
+  <button id="sold">बिक गया (स्टॉक घटाएं)</button>
+  <button id="clr">बिल खाली करें</button>
+  <button id="back">वापस</button>
+</div>
+
 <script>
-let db, editId = null, photoData = "", cur = null;
+let db, editId = null, photoData = "", cur = null, all = [], cart = {};
 const $ = id => document.getElementById(id);
 
 const req = indexedDB.open("shop", 1);
@@ -55,21 +74,82 @@ function store(mode) { return db.transaction("items", mode).objectStore("items")
 function render() {
   const q = $("q").value.trim().toLowerCase();
   store("readonly").getAll().onsuccess = e => {
-    const items = e.target.result
+    all = e.target.result;
+    const items = all
       .filter(i => i.name.toLowerCase().includes(q))
       .sort((a, b) => a.name.localeCompare(b.name));
     $("list").innerHTML = "";
     items.forEach(i => {
-      const came = i.came || 0, went = i.went || 0;
+      const left = (i.came || 0) - (i.went || 0);
       const d = document.createElement("div");
       d.className = "row";
-      d.innerHTML = `<img src="${i.photo || ""}"><div><div class="name"></div><div class="price">₹${i.price}</div><div class="stock">बचा: ${came - went} पीस</div></div>`;
+      d.innerHTML = `<img src="${i.photo || ""}"><div class="mid"><div class="name"></div><div class="price">₹${i.price}</div><div class="stock ${left <= 2 ? "low" : ""}">बचा: ${left} पीस${left <= 2 ? " (कम बचा)" : ""}</div></div><button class="addb">+ बिल</button>`;
       d.querySelector(".name").textContent = i.name;
+      d.querySelector(".addb").onclick = ev => { ev.stopPropagation(); cart[i.id] = (cart[i.id] || 0) + 1; bar(); };
       d.onclick = () => openForm(i);
       $("list").appendChild(d);
     });
+    bar();
   };
 }
+
+function totals() {
+  let n = 0, t = 0;
+  for (const id in cart) {
+    const it = all.find(x => x.id == id);
+    if (!it) continue;
+    n += cart[id]; t += cart[id] * it.price;
+  }
+  return { n, t };
+}
+
+function bar() {
+  const { n, t } = totals();
+  $("bar").style.display = n ? "block" : "none";
+  $("bar").textContent = `बिल देखें: ${n} सामान, कुल ₹${t}`;
+}
+$("bar").onclick = () => { showBill(); $("bill").style.display = "block"; };
+
+function showBill() {
+  const box = $("lines");
+  box.innerHTML = "";
+  for (const id in cart) {
+    const it = all.find(x => x.id == id);
+    if (!it) continue;
+    const l = document.createElement("div");
+    l.className = "line";
+    l.innerHTML = `<div class="ln"></div><div><button class="mn">-</button>${cart[id]}<button class="pl">+</button></div>`;
+    l.querySelector(".ln").textContent = `${it.name} ₹${it.price} = ₹${it.price * cart[id]}`;
+    l.querySelector(".mn").onclick = () => { cart[id]--; if (cart[id] <= 0) delete cart[id]; showBill(); bar(); };
+    l.querySelector(".pl").onclick = () => { cart[id]++; showBill(); bar(); };
+    box.appendChild(l);
+  }
+  $("total").textContent = "कुल: ₹" + totals().t;
+}
+
+$("wa").onclick = () => {
+  let msg = "दुकान का बिल\n";
+  for (const id in cart) {
+    const it = all.find(x => x.id == id);
+    if (it) msg += `${it.name} x ${cart[id]} = ₹${it.price * cart[id]}\n`;
+  }
+  msg += "कुल: ₹" + totals().t + "\nधन्यवाद!";
+  let ph = $("phone").value.replace(/\D/g, "");
+  if (ph.length === 10) ph = "91" + ph;
+  window.open("https://wa.me/" + ph + "?text=" + encodeURIComponent(msg), "_blank");
+};
+
+$("sold").onclick = () => {
+  if (!confirm("स्टॉक घटा दें?")) return;
+  const s = store("readwrite");
+  for (const id in cart) {
+    const it = all.find(x => x.id == id);
+    if (it) { it.went = (it.went || 0) + cart[id]; s.put(it); }
+  }
+  s.transaction.oncomplete = () => { cart = {}; $("bill").style.display = "none"; render(); };
+};
+$("clr").onclick = () => { cart = {}; $("bill").style.display = "none"; bar(); };
+$("back").onclick = () => $("bill").style.display = "none";
 
 function openForm(i) {
   cur = i;
@@ -120,8 +200,10 @@ $("save").onclick = () => {
 
 $("cancel").onclick = () => $("form").style.display = "none";
 $("add").onclick = () => openForm(null);
-  $("q").oninput = render; if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
-  $("bk").onclick = () => {
+$("q").oninput = render;
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
+
+$("bk").onclick = () => {
   store("readonly").getAll().onsuccess = e => {
     const blob = new Blob([JSON.stringify(e.target.result)], { type: "application/json" });
     const a = document.createElement("a");
