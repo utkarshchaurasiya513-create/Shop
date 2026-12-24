@@ -27,6 +27,8 @@
   .line { display: flex; align-items: center; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #ddd; }
   .line button { padding: 6px 12px; margin: 0 4px; }
   #total { font-size: 22px; font-weight: bold; margin: 12px 0; }
+  #qrbox { margin: 12px 0; text-align: center; }
+  #qrbox img { width: 220px; height: 220px; image-rendering: pixelated; }
 </style>
 </head>
 <body>
@@ -48,6 +50,8 @@
   <input id="went" type="number" placeholder="कितने पीस गए (नए)">
   <button id="save">सेव करें</button>
   <button id="cancel">रद्द करें</button>
+  <button id="qrb">क्यूआर बनाएं</button>
+  <div id="qrbox"></div>
 </div>
 
 <div id="bill">
@@ -61,8 +65,9 @@
   <button id="back">वापस</button>
 </div>
 
+<script src="qrcode.js"></script>
 <script>
-let db, editId = null, photoData = "", cur = null, all = [], cart = {};
+  let db, editId = null, photoData = "", cur = null, all = [], cart = {};
 const $ = id => document.getElementById(id);
 
 const req = indexedDB.open("shop", 1);
@@ -163,8 +168,32 @@ function openForm(i) {
   $("info").textContent = `अब तक आए: ${came} | गए: ${went} | बचा: ${came - went}`;
   photoData = i ? i.photo : "";
   $("prev").src = photoData || "";
+  $("qrbox").innerHTML = "";
+  $("qrb").style.display = i ? "inline-block" : "none";
   $("form").style.display = "block";
 }
+
+$("qrb").onclick = () => {
+  if (!cur) return;
+  try {
+    if (qrcode.stringToBytesFuncs && qrcode.stringToBytesFuncs["UTF-8"]) {
+      qrcode.stringToBytes = qrcode.stringToBytesFuncs["UTF-8"];
+    }
+    const qr = qrcode(0, "M");
+    qr.addData(cur.name + " ₹" + cur.price);
+    qr.make();
+    $("qrbox").innerHTML = qr.createImgTag(6, 8) + "<div>स्क्रीनशॉट लेकर प्रिंट करा सकते हैं</div>";
+  } catch (err) {
+    try {
+      const qr2 = qrcode(0, "M");
+      qr2.addData("ITEM-" + cur.id);
+      qr2.make();
+      $("qrbox").innerHTML = qr2.createImgTag(6, 8) + "<div>नाम हिंदी में होने से सिर्फ़ आइटम नंबर वाला क्यूआर बना</div>";
+    } catch (e2) {
+      alert("क्यूआर नहीं बन पाया");
+    }
+  }
+};
 
 $("photo").onchange = e => {
   const f = e.target.files[0];
