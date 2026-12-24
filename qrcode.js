@@ -65,7 +65,7 @@ var qrcode = function() {
         setupTypeNumber(test);
       }
 
-      if (_dataCache == null) {
+      <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
         _dataCache = createData(_typeNumber, _errorCorrectionLevel, _dataList);
       }
 
