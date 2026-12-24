@@ -190,7 +190,7 @@ $("qrb").onclick = () => {
       qr2.make();
       $("qrbox").innerHTML = qr2.createImgTag(6, 8) + "<div>नाम हिंदी में होने से सिर्फ़ आइटम नंबर वाला क्यूआर बना</div>";
     } catch (e2) {
-      alert("क्यूआर नहीं बन पाया");
+      alert("क्यूआर नहीं बन पाया: " + e2.message);
     }
   }
 };
