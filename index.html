@@ -51,6 +51,7 @@
   <button id="save">सेव करें</button>
   <button id="cancel">रद्द करें</button>
   <button id="qrb">क्यूआर बनाएं</button>
+  <button id="del" style="background:#c62828;color:#fff;display:none">हटाएं</button>
   <div id="qrbox"></div>
 </div>
 
@@ -169,8 +170,16 @@ function openForm(i) {
   photoData = i ? i.photo : "";
   $("prev").src = photoData || "";
   $("qrbox").innerHTML = "";
+  $("del").style.display = i ? "inline-block" : "none";
   $("qrb").style.display = i ? "inline-block" : "none";
   $("form").style.display = "block";
+  $("del").onclick = () => {
+  if (!cur) return;
+  if (!confirm("इस सामान को हटा दें?")) return;
+  const s = store("readwrite");
+  s.delete(cur.id);
+  s.transaction.oncomplete = () => { $("form").style.display = "none"; render(); };
+};
 }
 
 $("qrb").onclick = () => {
