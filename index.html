@@ -19,9 +19,9 @@
   .addb { padding: 10px 12px; font-size: 14px; border: 0; border-radius: 8px; background: #2e7d32; color: #fff; }
   #add { position: fixed; right: 16px; bottom: 76px; width: 56px; height: 56px; border-radius: 28px; border: 0; background: #1565c0; color: #fff; font-size: 30px; }
   #bar { display: none; position: fixed; left: 0; right: 0; bottom: 0; background: #2e7d32; color: #fff; padding: 16px; font-size: 18px; }
-  #form, #bill { display: none; position: fixed; inset: 0; background: #fff; padding: 16px; overflow: auto; }
-  #form input, #bill input { width: 100%; padding: 10px; margin: 8px 0; font-size: 16px; box-sizing: border-box; }
-  #form button, #bill button { padding: 12px 20px; font-size: 16px; margin: 4px 8px 4px 0; }
+  #form, #bill, #udh, #cust { display: none; position: fixed; inset: 0; background: #fff; padding: 16px; overflow: auto; }
+  #form input, #bill input, #udh input, #cust input { width: 100%; padding: 10px; margin: 8px 0; font-size: 16px; box-sizing: border-box; }
+  #form button, #bill button, #udh button, #cust button { padding: 12px 20px; font-size: 16px; margin: 4px 8px 4px 0; }
   #prev { width: 120px; height: 120px; object-fit: cover; }
   #info { background: #e3f2fd; padding: 10px; border-radius: 8px; margin: 8px 0; }
   .line { display: flex; align-items: center; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #ddd; }
@@ -29,6 +29,14 @@
   #total { font-size: 22px; font-weight: bold; margin: 12px 0; }
   #qrbox { margin: 12px 0; text-align: center; }
   #qrbox img { width: 220px; height: 220px; image-rendering: pixelated; }
+  body { padding-bottom: 160px; }
+  #add { bottom: 136px; }
+  #bar { bottom: 60px; }
+  #udh, #cust { bottom: 60px; }
+  #form, #bill { z-index: 10; }
+  #nav { position: fixed; left: 0; right: 0; bottom: 0; height: 60px; display: flex; background: #fff; border-top: 1px solid #ccc; }
+  #nav button { flex: 1; border: 0; background: #fff; font-size: 17px; color: #555; }
+  #nav button.on { background: #e3f2fd; color: #1565c0; font-weight: bold; }
 </style>
 </head>
 <body>
@@ -62,9 +70,32 @@
   <input id="phone" type="tel" placeholder="ग्राहक का मोबाइल नंबर (ज़रूरी नहीं)">
   <button id="wa" style="background:#25d366;color:#fff;border:0;border-radius:8px">व्हाट्सऐप पर भेजें</button>
   <button id="sold">बिक गया (स्टॉक घटाएं)</button>
+  <input id="cname" list="names" placeholder="उधार के लिए ग्राहक का नाम"><datalist id="names"></datalist>
+  <button id="credit" style="background:#e65100;color:#fff">उधार में लिखें (स्टॉक भी घटेगा)</button>
   <button id="clr">बिल खाली करें</button>
   <button id="back">वापस</button>
 </div>
+
+<div id="udh">
+  <h3>उधार खाता</h3>
+  <div id="utotal" style="font-size:20px;font-weight:bold"></div>
+  <input id="newc" placeholder="नए ग्राहक का नाम"><button id="addc">ग्राहक जोड़ें</button>
+  <div id="ulist"></div>
+</div>
+
+<div id="cust">
+  <h3 id="ctitle"></h3>
+  <button id="cback">वापस</button>
+  <div id="cbal" style="font-size:22px;font-weight:bold;margin:8px 0"></div>
+  <input id="amt" type="number" placeholder="रकम (₹)">
+  <input id="note" placeholder="किस चीज़ का (ज़रूरी नहीं)">
+  <button id="give">उधार दिया</button><button id="got">पैसे जमा हुए</button>
+  <input id="cph" type="tel" placeholder="मोबाइल नंबर">
+  <button id="remind">व्हाट्सऐप पर याद दिलाएं</button>
+  <div id="hist"></div>
+</div>
+
+<div id="nav"><button id="hb" class="on">🏠 होम</button><button id="ub">📒 उधार</button></div>
 
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script>
@@ -241,13 +272,125 @@ $("add").onclick = () => openForm(null);
 $("q").oninput = render;
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
 
+let udb, custs = [], cid = null;
+const ureq = indexedDB.open("shopUdhaar", 1);
+ureq.onupgradeneeded = e => e.target.result.createObjectStore("cust", { keyPath: "id", autoIncrement: true });
+ureq.onsuccess = e => { udb = e.target.result; loadC(); };
+const ustore = mode => udb.transaction("cust", mode).objectStore("cust");
+const balance = c => Math.round(c.entries.reduce((t, x) => t + x.amt, 0) * 100) / 100;
+const findC = name => custs.find(c => c.name.toLowerCase() === name.toLowerCase());
+
+function loadC() {
+  ustore("readonly").getAll().onsuccess = e => {
+    custs = e.target.result.sort((a, b) => balance(b) - balance(a));
+    $("ulist").innerHTML = ""; $("names").innerHTML = "";
+    $("utotal").textContent = "कुल बाकी: ₹" + custs.reduce((t, c) => t + Math.max(balance(c), 0), 0);
+    custs.forEach(c => {
+      const d = document.createElement("div");
+      d.className = "line";
+      d.innerHTML = `<div></div><b>₹${balance(c)}</b>`;
+      d.firstChild.textContent = c.name;
+      d.onclick = () => openC(c);
+      $("ulist").appendChild(d);
+      $("names").appendChild(new Option(c.name));
+    });
+  };
+}
+
+function saveC(c, done) {
+  const s = ustore("readwrite");
+  s.put(c).onsuccess = e => { c.id = e.target.result; };
+  s.transaction.oncomplete = () => { loadC(); if (done) done(); };
+}
+
+function openC(c) {
+  cid = c.id;
+  $("ctitle").textContent = c.name;
+  $("cbal").textContent = "बाकी: ₹" + balance(c);
+  $("cph").value = c.phone || "";
+  $("amt").value = ""; $("note").value = "";
+  $("hist").innerHTML = "";
+  c.entries.slice().reverse().forEach(x => {
+    const d = document.createElement("div");
+    d.className = "line";
+    d.textContent = `${x.d} - ${x.amt > 0 ? "उधार" : "जमा"} ₹${Math.abs(x.amt)} ${x.note || ""}`;
+    $("hist").appendChild(d);
+  });
+  $("cust").style.display = "block";
+}
+
+const current = () => custs.find(c => c.id === cid);
+const today = () => new Date().toLocaleDateString("en-IN");
+
+function entry(sign) {
+  const c = current(), a = parseFloat($("amt").value);
+  if (!(a > 0)) return alert("रकम भरें");
+  c.entries.push({ d: today(), amt: sign * a, note: $("note").value.trim() });
+  saveC(c, () => openC(c));
+}
+$("give").onclick = () => entry(1);
+$("got").onclick = () => entry(-1);
+$("cph").onchange = () => { const c = current(); c.phone = $("cph").value; saveC(c); };
+$("remind").onclick = () => {
+  const c = current();
+  if (balance(c) <= 0) return alert("कोई बाकी नहीं है");
+  let ph = $("cph").value.replace(/\D/g, "");
+  if (ph.length === 10) ph = "91" + ph;
+  const msg = `नमस्ते ${c.name} जी, दुकान का ₹${balance(c)} बाकी है। कृपया सुविधा से जमा कर दें। धन्यवाद!`;
+  window.open("https://wa.me/" + ph + "?text=" + encodeURIComponent(msg), "_blank");
+};
+function tab(udhaar) {
+  $("cust").style.display = "none";
+  $("udh").style.display = udhaar ? "block" : "none";
+  $("ub").className = udhaar ? "on" : "";
+  $("hb").className = udhaar ? "" : "on";
+  if (udhaar) loadC();
+}
+$("ub").onclick = () => tab(true);
+$("hb").onclick = () => tab(false);
+$("cback").onclick = () => $("cust").style.display = "none";
+$("addc").onclick = () => {
+  const name = $("newc").value.trim();
+  if (!name) return alert("नाम भरें");
+  if (findC(name)) return alert("यह नाम पहले से है");
+  const c = { name, phone: "", entries: [] };
+  $("newc").value = "";
+  saveC(c, () => openC(c));
+};
+$("credit").onclick = () => {
+  const name = $("cname").value.trim(), t = totals().t;
+  if (!name) return alert("ग्राहक का नाम भरें");
+  if (!t || !confirm(`${name} के खाते में ₹${t} उधार लिखें?`)) return;
+  const c = findC(name) || { name, phone: "", entries: [] };
+  if ($("phone").value) c.phone = $("phone").value;
+  const note = Object.keys(cart).map(id => {
+    const it = all.find(x => x.id == id);
+    return it ? `${it.name} x ${cart[id]}` : "";
+  }).filter(Boolean).join(", ");
+  c.entries.push({ d: today(), amt: t, note });
+  saveC(c, () => {
+    const s = store("readwrite");
+    for (const id in cart) {
+      const it = all.find(x => x.id == id);
+      if (it) { it.went = (it.went || 0) + cart[id]; s.put(it); }
+    }
+    s.transaction.oncomplete = () => {
+      cart = {}; $("cname").value = ""; $("phone").value = "";
+      $("bill").style.display = "none"; render();
+    };
+  });
+};
+
 $("bk").onclick = () => {
   store("readonly").getAll().onsuccess = e => {
-    const blob = new Blob([JSON.stringify(e.target.result)], { type: "application/json" });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = "dukaan-backup.json";
-    a.click();
+    const items = e.target.result;
+    ustore("readonly").getAll().onsuccess = u => {
+      const blob = new Blob([JSON.stringify({ items, udhaar: u.target.result })], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "dukaan-backup.json";
+      a.click();
+    };
   };
 };
 $("rs").onclick = () => $("rf").click();
@@ -256,10 +399,14 @@ $("rf").onchange = e => {
   if (!f) return;
   const r = new FileReader();
   r.onload = () => {
-    const items = JSON.parse(r.result);
+    const data = JSON.parse(r.result);
     const s = store("readwrite");
-    items.forEach(i => s.put(i));
-    s.transaction.oncomplete = () => { alert("वापस आ गया"); render(); };
+    (Array.isArray(data) ? data : data.items).forEach(i => s.put(i));
+    s.transaction.oncomplete = () => {
+      const us = ustore("readwrite");
+      (data.udhaar || []).forEach(c => us.put(c));
+      us.transaction.oncomplete = () => { loadC(); render(); alert("वापस आ गया"); };
+    };
   };
   r.readAsText(f);
 };
