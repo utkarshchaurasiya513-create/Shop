@@ -2,168 +2,149 @@
 <html lang="hi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>दुकान के दाम - Pro</title>
 <style>
-  * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; margin:0; padding:0; -webkit-tap-highlight-color: transparent; }
-  body { background:#f0f2f5; padding-bottom:70px; color:#222; }
-  header { background:linear-gradient(135deg,#1565c0,#0d47a1); color:#fff; padding:14px 16px; font-size:19px; font-weight:bold; position:sticky; top:0; z-index:10; display:flex; justify-content:space-between; align-items:center; box-shadow:0 2px 6px rgba(0,0,0,0.2); }
-  .container { padding:12px; }
-  input, select, button { font-size:15px; }
-  input[type="text"], input[type="number"], input[type="password"], select { width:100%; padding:11px; margin:5px 0; border:1px solid #bbb; border-radius:8px; background:#fff; }
-  .btn { padding:10px 14px; border:1px solid #999; border-radius:8px; background:#f5f5f5; cursor:pointer; margin:4px 4px 4px 0; font-weight:500; }
-  .btn-primary { background:#1565c0; color:#fff; border:none; }
-  .btn-green { background:#2e7d32; color:#fff; border:none; }
-  .btn-red { background:#c62828; color:#fff; border:none; }
-  .btn-orange { background:#ef6c00; color:#fff; border:none; }
-  .row { display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
-  .card { background:#fff; border-radius:12px; padding:12px; margin:8px 0; display:flex; align-items:center; gap:10px; box-shadow:0 2px 5px rgba(0,0,0,0.08); }
-  .card img { width:54px; height:54px; object-fit:cover; border-radius:8px; background:#ddd; }
-  .card .info { flex:1; }
-  .card .info h4 { font-size:16px; margin-bottom:2px; }
-  .price { color:#2e7d32; font-weight:bold; font-size:15px; }
-  .stock { font-size:13px; font-weight:bold; }
-  .stock-ok { color:#2e7d32; }
-  .stock-low { color:#c62828; }
-  .fab { position:fixed; right:16px; bottom:78px; width:56px; height:56px; border-radius:50%; background:#1565c0; color:#fff; font-size:30px; border:none; box-shadow:0 4px 10px rgba(0,0,0,0.3); z-index:20; }
-  nav { position:fixed; bottom:0; left:0; right:0; display:flex; background:#fff; border-top:1px solid #ccc; z-index:30; }
-  nav button { flex:1; padding:10px 0; border:none; background:#fff; font-size:13px; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:2px; color:#555; }
-  nav button.active { background:#e3f2fd; color:#1565c0; font-weight:bold; }
-  .hidden { display:none !important; }
-  .section-title { font-size:17px; font-weight:bold; margin:12px 0 6px; color:#0d47a1; }
-  .balance { font-size:19px; font-weight:bold; margin:6px 0; }
-  .txn-list { margin-top:8px; }
-  .txn-item { padding:8px 6px; border-bottom:1px solid #e0e0e0; font-size:14px; }
-  .customer-row { display:flex; justify-content:space-between; align-items:center; cursor:pointer; font-size:15px; background:#fff; margin:5px 0; border-radius:8px; padding:10px; box-shadow:0 1px 3px rgba(0,0,0,0.06); }
-  .customer-row span.bal { font-weight:bold; color:#c62828; }
-  .modal { position:fixed; inset:0; background:rgba(0,0,0,0.55); display:flex; align-items:center; justify-content:center; z-index:100; }
-  .modal-box { background:#fff; border-radius:12px; padding:16px; width:93%; max-width:420px; max-height:88vh; overflow:auto; }
-  .modal-box h3 { margin-bottom:8px; color:#0d47a1; }
-  .msg-box { position:fixed; bottom:80px; left:12px; right:12px; background:#222; color:#fff; padding:11px 14px; border-radius:8px; font-size:14px; z-index:90; display:none; text-align:center; }
-  .cart-item { display:flex; justify-content:space-between; align-items:center; padding:8px; border-bottom:1px dashed #ccc; font-size:14px; }
-  .bill-row { background:#fff; padding:10px; border-radius:8px; margin:6px 0; font-size:14px; box-shadow:0 1px 3px rgba(0,0,0,0.08); }
-  .alert-box { background:#fff3cd; border-left:4px solid #ffc107; padding:8px 10px; border-radius:6px; margin:6px 0; font-size:13px; }
-  #pinModal { background:#fff; z-index:9999; display:flex; }
-  #pinInput { text-align:center; font-size:24px; letter-spacing:8px; }
+*{box-sizing:border-box;font-family:sans-serif;margin:0;padding:0}
+body{background:#f0f2f5;padding-bottom:70px;color:#222}
+header{background:#1565c0;color:#fff;padding:14px;font-size:19px;font-weight:bold;position:sticky;top:0;z-index:10;display:flex;justify-content:space-between}
+.container{padding:12px}
+input,select,button{font-size:15px}
+input[type=text],input[type=number],input[type=password],select{width:100%;padding:11px;margin:5px 0;border:1px solid #bbb;border-radius:8px;background:#fff}
+.btn{padding:10px 14px;border:1px solid #999;border-radius:8px;background:#f5f5f5;cursor:pointer;margin:4px 4px 4px 0}
+.btn-primary{background:#1565c0;color:#fff;border:none}
+.btn-green{background:#2e7d32;color:#fff;border:none}
+.btn-red{background:#c62828;color:#fff;border:none}
+.btn-orange{background:#ef6c00;color:#fff;border:none}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.card{background:#fff;border-radius:12px;padding:12px;margin:8px 0;display:flex;gap:10px;box-shadow:0 2px 5px rgba(0,0,0,.08)}
+.card img{width:54px;height:54px;object-fit:cover;border-radius:8px;background:#ddd}
+.info{flex:1}
+.price{color:#2e7d32;font-weight:bold}
+.stock{font-size:13px;font-weight:bold}
+.stock-low{color:#c62828}
+.fab{position:fixed;right:16px;bottom:78px;width:56px;height:56px;border-radius:50%;background:#1565c0;color:#fff;font-size:30px;border:none;z-index:20}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff;border-top:1px solid #ccc;z-index:30}
+nav button{flex:1;padding:10px 0;border:none;background:#fff;font-size:13px;cursor:pointer}
+nav button.active{background:#e3f2fd;color:#1565c0;font-weight:bold}
+.hidden{display:none!important}
+.section-title{font-size:17px;font-weight:bold;margin:12px 0 6px;color:#0d47a1}
+.balance{font-size:19px;font-weight:bold;margin:6px 0}
+.txn-item{padding:8px 6px;border-bottom:1px solid #e0e0e0;font-size:14px}
+.customer-row{display:flex;justify-content:space-between;cursor:pointer;background:#fff;margin:5px 0;border-radius:8px;padding:10px}
+.customer-row .bal{font-weight:bold;color:#c62828}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:100}
+.modal-box{background:#fff;border-radius:12px;padding:16px;width:93%;max-width:420px;max-height:88vh;overflow:auto}
+.msg-box{position:fixed;bottom:80px;left:12px;right:12px;background:#222;color:#fff;padding:11px 14px;border-radius:8px;font-size:14px;z-index:90;display:none;text-align:center}
+.cart-item{display:flex;justify-content:space-between;padding:8px;border-bottom:1px dashed #ccc;font-size:14px}
+.bill-row{background:#fff;padding:10px;border-radius:8px;margin:6px 0;font-size:14px}
+.alert-box{background:#fff3cd;border-left:4px solid #ffc107;padding:8px 10px;border-radius:6px;margin:6px 0;font-size:13px}
+#pinModal{background:#fff;z-index:9999;display:flex}
+#pinInput{text-align:center;font-size:24px;letter-spacing:8px}
 </style>
 </head>
 <body>
 
-<header>
-  <span>दुकान के दाम</span>
-  <div>
-    <span style="font-size:12px;" id="clock"></span>
-    <button class="btn" style="margin-left:6px;padding:4px 8px;font-size:12px;" onclick="changePin()">🔑</button>
-  </div>
-</header>
+<header><span>दुकान के दाम</span><button class="btn" onclick="changePin()">🔑</button></header>
 
-<!-- HOME PAGE -->
 <div id="homePage" class="container">
   <input type="text" id="searchInput" placeholder="सामान खोजें..." oninput="renderItems()">
-  <div class="row" style="margin:6px 0;">
+  <div class="row">
     <button class="btn" onclick="backupSave()">बैकअप सेव</button>
-    <button class="btn" onclick="document.getElementById('restoreFile').click()">बैकअप वापस</button>
-    <button class="btn btn-green" onclick="openCart()">🧾 बिल (Cart)</button>
+    <button class="btn" onclick="restoreFile.click()">बैकअप वापस</button>
+    <button class="btn btn-green" onclick="showPage('cartPage')">🧾 बिल</button>
     <input type="file" id="restoreFile" accept=".json" class="hidden" onchange="backupRestore(event)">
   </div>
   <div id="lowStockAlert"></div>
   <div id="itemsList"></div>
 </div>
 
-<!-- CART PAGE -->
 <div id="cartPage" class="container hidden">
   <div class="section-title">🧾 बिल बनाएं</div>
   <div id="cartItems"></div>
-  <input type="text" id="billCustomer" placeholder="ग्राहक का नाम (उधार/रसीद के लिए)">
-  <input type="number" id="billDiscount" placeholder="छूट (Discount ₹, optional)" value="0">
+  <input type="text" id="billCustomer" placeholder="ग्राहक का नाम">
+  <input type="number" id="billDiscount" placeholder="छूट ₹" value="0">
   <select id="billPaymentMode">
-    <option value="cash">नकद (Cash)</option>
-    <option value="upi">UPI / ऑनलाइन</option>
-    <option value="udhaar">उधार (Credit)</option>
+    <option value="cash">नकद</option>
+    <option value="upi">UPI</option>
+    <option value="udhaar">उधार</option>
   </select>
   <div class="balance" id="cartTotal">कुल: ₹0</div>
   <div class="row">
-    <button class="btn btn-green" onclick="confirmCartBill()">बिल बनाएं और रसीद</button>
-    <button class="btn btn-red" onclick="clearCart()">Cart खाली करें</button>
+    <button class="btn btn-green" onclick="confirmCartBill()">बिल बनाएं</button>
+    <button class="btn btn-red" onclick="cart=[];renderCart()">खाली करें</button>
     <button class="btn" onclick="showPage('homePage')">वापस</button>
   </div>
 </div>
 
-<!-- UDHAAR PAGE -->
 <div id="udhaarPage" class="container hidden">
   <div class="section-title">उधार खाता</div>
   <div class="balance" id="totalUdhaarBalance">कुल बकाया: ₹0</div>
-  <input type="text" id="customerSearch" placeholder="ग्राहक खोजें (नाम/नंबर)" oninput="renderCustomers()">
-  <input type="text" id="newCustomerName" placeholder="नए ग्राहक का नाम">
+  <input type="text" id="customerSearch" placeholder="ग्राहक खोजें" oninput="renderCustomers()">
+  <input type="text" id="newCustomerName" placeholder="नया ग्राहक नाम">
   <input type="text" id="newCustomerPhone" placeholder="मोबाइल नंबर (अनिवार्य)">
   <button class="btn btn-primary" onclick="addCustomer()">ग्राहक जोड़ें</button>
   <div id="customersList"></div>
 </div>
 
-<!-- CUSTOMER DETAIL PAGE -->
 <div id="customerPage" class="container hidden">
   <h2 id="custNameTitle"></h2>
   <button class="btn" onclick="showPage('udhaarPage')">वापस</button>
   <div class="balance" id="custBalance">बकाया: ₹0</div>
-  <input type="number" id="txnAmount" placeholder="रकम (₹)">
-  <input type="text" id="txnNote" placeholder="किस चीज़ का (ज़रूरी नहीं)">
+  <input type="number" id="txnAmount" placeholder="रकम ₹">
+  <input type="text" id="txnNote" placeholder="विवरण">
   <div class="row">
     <button class="btn btn-orange" onclick="addTransaction('udhaar')">उधार दिया</button>
-    <button class="btn btn-green" onclick="addTransaction('jama')">पैसे जमा हुए</button>
+    <button class="btn btn-green" onclick="addTransaction('jama')">जमा हुए</button>
   </div>
   <input type="text" id="custPhone" placeholder="मोबाइल नंबर">
   <div class="row">
-    <button class="btn btn-green" onclick="whatsappReminder()">व्हाट्सएप पर याद दिलाएं</button>
-    <button class="btn btn-primary" onclick="whatsappFullReport()">पूरा हिसाब भेजें</button>
+    <button class="btn btn-green" onclick="whatsappReminder()">व्हाट्सएप रिमाइंडर</button>
+    <button class="btn btn-primary" onclick="whatsappFullReport()">पूरा हिसाब</button>
   </div>
   <div class="section-title">लेन-देन</div>
-  <div class="txn-list" id="txnList"></div>
+  <div id="txnList"></div>
 </div>
 
-<!-- REPORT PAGE -->
 <div id="reportPage" class="container hidden">
   <div class="section-title">📊 बिक्री रिपोर्ट</div>
   <div class="bill-row"><b>आज की बिक्री</b><div id="reportToday"></div></div>
-  <div class="bill-row"><b>कुल बिक्री (अब तक)</b><div id="reportTotal"></div></div>
+  <div class="bill-row"><b>कुल बिक्री</b><div id="reportTotal"></div></div>
   <div class="section-title">🧾 पुराने बिल</div>
   <div id="billsHistory"></div>
 </div>
 
-<!-- ITEM MODAL -->
 <div id="itemModal" class="modal hidden">
   <div class="modal-box">
-    <h3 id="itemModalTitle">नया सामान जोड़ें</h3>
-    <input type="text" id="itemName" placeholder="सामान का नाम">
-    <input type="number" id="itemPrice" placeholder="दाम (₹)">
-    <input type="number" id="itemStock" placeholder="स्टॉक (पीस)">
+    <h3 id="itemModalTitle">नया सामान</h3>
+    <input type="text" id="itemName" placeholder="नाम">
+    <input type="number" id="itemPrice" placeholder="दाम ₹">
+    <input type="number" id="itemStock" placeholder="स्टॉक">
     <input type="text" id="itemImage" placeholder="फोटो लिंक (optional)">
     <div class="row">
-      <button class="btn btn-primary" onclick="saveItem()">सेव करें</button>
-      <button class="btn" onclick="closeItemModal()">रद्द करें</button>
+      <button class="btn btn-primary" onclick="saveItem()">सेव</button>
+      <button class="btn" onclick="itemModal.classList.add('hidden')">रद्द</button>
     </div>
   </div>
 </div>
 
-<!-- RESTOCK MODAL -->
 <div id="restockModal" class="modal hidden">
   <div class="modal-box">
     <h3 id="restockTitle">स्टॉक बढ़ाएं</h3>
-    <input type="number" id="restockQty" placeholder="कितने पीस आए?" min="1">
+    <input type="number" id="restockQty" placeholder="कितने पीस?" min="1">
     <div class="row">
       <button class="btn btn-primary" onclick="confirmRestock()">जोड़ें</button>
-      <button class="btn" onclick="closeRestockModal()">रद्द करें</button>
+      <button class="btn" onclick="restockModal.classList.add('hidden')">रद्द</button>
     </div>
   </div>
 </div>
 
-<!-- PIN MODAL -->
 <div id="pinModal" class="modal">
-  <div class="modal-box" style="text-align:center;">
+  <div class="modal-box" style="text-align:center">
     <h3>🔒 ऐप लॉक</h3>
-    <p style="font-size:14px;color:#555;margin-bottom:8px;">4-अंकों का PIN डालें (पहली बार सेट करें)</p>
     <input type="password" id="pinInput" maxlength="4" placeholder="••••">
     <button class="btn btn-primary" onclick="checkPin()">खोलें</button>
-    <p id="pinError" style="color:#c62828;font-size:13px;"></p>
+    <p id="pinError" style="color:#c62828;font-size:13px"></p>
   </div>
 </div>
 
@@ -177,235 +158,247 @@
 </nav>
 
 <script>
-let items = JSON.parse(localStorage.getItem('shop_items') || '[]');
-let customers = JSON.parse(localStorage.getItem('shop_customers') || '[]');
-let bills = JSON.parse(localStorage.getItem('shop_bills') || '[]');
-let cart = [];
-let editingItemId = null;
-let restockingItemId = null;
-let activeCustomerId = null;
+let items=JSON.parse(localStorage.getItem('shop_items')||'[]');
+let customers=JSON.parse(localStorage.getItem('shop_customers')||'[]');
+let bills=JSON.parse(localStorage.getItem('shop_bills')||'[]');
+let cart=[],editingItemId=null,restockingItemId=null,activeCustomerId=null;
 
-function saveData() {
-  localStorage.setItem('shop_items', JSON.stringify(items));
-  localStorage.setItem('shop_customers', JSON.stringify(customers));
-  localStorage.setItem('shop_bills', JSON.stringify(bills));
+function saveData(){
+  localStorage.setItem('shop_items',JSON.stringify(items));
+  localStorage.setItem('shop_customers',JSON.stringify(customers));
+  localStorage.setItem('shop_bills',JSON.stringify(bills));
 }
-
-function showMsg(text) {
-  const box = document.getElementById('msgBox');
-  box.textContent = text;
-  box.style.display = 'block';
-  setTimeout(() => box.style.display = 'none', 2500);
+function showMsg(t){
+  const b=document.getElementById('msgBox');
+  b.textContent=t;b.style.display='block';
+  setTimeout(()=>b.style.display='none',2500);
 }
-
-// PIN
-window.onload = function() {
-  document.getElementById('pinModal').style.display = 'flex';
-};
-function checkPin() {
-  const input = document.getElementById('pinInput').value.trim();
-  let savedPin = localStorage.getItem('shop_pin');
-  if (!savedPin) {
-    if (input.length !== 4 || isNaN(input)) { document.getElementById('pinError').textContent = '4 अंकों का नंबर डालें'; return; }
-    localStorage.setItem('shop_pin', input);
-    document.getElementById('pinModal').style.display = 'none';
-    showMsg('नया PIN सेट हो गया');
-    return;
+window.onload=()=>{pinModal.style.display='flex'};
+function checkPin(){
+  const v=pinInput.value.trim(),sp=localStorage.getItem('shop_pin');
+  if(!sp){
+    if(v.length!==4||isNaN(v)){pinError.textContent='4 अंक डालें';return}
+    localStorage.setItem('shop_pin',v);pinModal.style.display='none';
+    showMsg('PIN सेट');return;
   }
-  if (input === savedPin) {
-    document.getElementById('pinModal').style.display = 'none';
-  } else {
-    document.getElementById('pinError').textContent = 'गलत PIN';
-    document.getElementById('pinInput').value = '';
-  }
+  if(v===sp){pinModal.style.display='none'}else{pinError.textContent='गलत PIN';pinInput.value=''}
 }
-function changePin() {
-  const oldPin = prompt('पुराना PIN डालें:');
-  if (oldPin !== localStorage.getItem('shop_pin')) { alert('गलत पुराना PIN'); return; }
-  const newPin = prompt('नया 4-अंकों का PIN डालें:');
-  if (!newPin || newPin.length !== 4 || isNaN(newPin)) { alert('4 अंकों का नंबर डालें'); return; }
-  localStorage.setItem('shop_pin', newPin);
-  alert('PIN बदल गया');
+function changePin(){
+  const o=prompt('पुराना PIN');if(o!==localStorage.getItem('shop_pin')){alert('गलत PIN');return}
+  const n=prompt('नया 4 अंकों का PIN');
+  if(!n||n.length!==4||isNaN(n)){alert('4 अंक डालें');return}
+  localStorage.setItem('shop_pin',n);alert('PIN बदल गया');
 }
-
-setInterval(() => {
-  document.getElementById('clock').textContent = new Date().toLocaleTimeString('hi-IN', {hour:'2-digit', minute:'2-digit'});
-}, 1000);
-
-// NAV
-function showPage(pageId) {
-  ['homePage','cartPage','udhaarPage','customerPage','reportPage'].forEach(id => {
-    document.getElementById(id).classList.toggle('hidden', id !== pageId);
+function showPage(id){
+  ['homePage','cartPage','udhaarPage','customerPage','reportPage'].forEach(p=>{
+    document.getElementById(p).classList.toggle('hidden',p!==id)
   });
-  document.getElementById('navHome').classList.toggle('active', pageId === 'homePage' || pageId === 'cartPage');
-  document.getElementById('navUdhaar').classList.toggle('active', pageId === 'udhaarPage' || pageId === 'customerPage');
-  document.getElementById('navReport').classList.toggle('active', pageId === 'reportPage');
-  if (pageId === 'homePage') renderItems();
-  if (pageId === 'cartPage') renderCart();
-  if (pageId === 'udhaarPage') renderCustomers();
-  if (pageId === 'customerPage') renderCustomerDetail();
-  if (pageId === 'reportPage') renderReports();
+  navHome.classList.toggle('active',id==='homePage'||id==='cartPage');
+  navUdhaar.classList.toggle('active',id==='udhaarPage'||id==='customerPage');
+  navReport.classList.toggle('active',id==='reportPage');
+  if(id==='homePage')renderItems();
+  if(id==='cartPage')renderCart();
+  if(id==='udhaarPage')renderCustomers();
+  if(id==='customerPage')renderCustomerDetail();
+  if(id==='reportPage')renderReports();
 }
-
-// ITEMS
-function renderItems() {
-  const q = document.getElementById('searchInput').value.trim().toLowerCase();
-  const list = document.getElementById('itemsList');
-  list.innerHTML = '';
-  const filtered = items.filter(it => it.name.toLowerCase().includes(q));
-  if (filtered.length === 0) { list.innerHTML = '<p style="color:#777;padding:10px;">कोई सामान नहीं मिला। नीचे + बटन से जोड़ें।</p>'; return; }
-  filtered.forEach(it => {
-    const stockClass = it.stock <= 5 ? 'stock-low' : 'stock-ok';
-    const imgSrc = it.image && it.image.trim() ? it.image : 'https://via.placeholder.com/54?text=IMG';
-    const div = document.createElement('div');
-    div.className = 'card';
-    div.innerHTML = `
-      <img src="${imgSrc}" onerror="this.src='https://via.placeholder.com/54?text=IMG'">
-      <div class="info">
-        <h4>${it.name}</h4>
-        <div class="price">₹${it.price}</div>
-        <div class="stock ${stockClass}">बचा: ${it.stock} पीस ${it.stock <= 0 ? '(स्टॉक खत्म)' : ''}</div>
-      </div>
-      <div style="display:flex;flex-direction:column;gap:4px;">
-        <button class="btn btn-green" onclick="addToCart('${it.id}')">+ बिल</button>
-        <button class="btn" onclick="openRestockModal('${it.id}')">स्टॉक +</button>
-        <button class="btn" onclick="editItem('${it.id}')">एडिट</button>
-      </div>`;
-    list.appendChild(div);
+function renderItems(){
+  const q=searchInput.value.trim().toLowerCase(),l=itemsList;
+  l.innerHTML='';
+  const f=items.filter(i=>i.name.toLowerCase().includes(q));
+  if(!f.length){l.innerHTML='<p style="color:#777">कोई सामान नहीं</p>';return}
+  f.forEach(i=>{
+    const sc=i.stock<=5?'stock-low':'stock-ok';
+    const img=i.image&&i.image.trim()?i.image:'https://via.placeholder.com/54?text=IMG';
+    const d=document.createElement('div');d.className='card';
+    d.innerHTML=`<img src="${img}" onerror="this.src='https://via.placeholder.com/54?text=IMG'">
+    <div class="info"><h4>${i.name}</h4><div class="price">₹${i.price}</div>
+    <div class="stock ${sc}">बचा: ${i.stock} पीस</div></div>
+    <div style="display:flex;flex-direction:column;gap:4px">
+    <button class="btn btn-green" onclick="addToCart('${i.id}')">+ बिल</button>
+    <button class="btn" onclick="openRestockModal('${i.id}')">स्टॉक +</button>
+    <button class="btn" onclick="editItem('${i.id}')">एडिट</button>
+    </div>`;
+    l.appendChild(d);
   });
   renderLowStockAlert();
 }
-function renderLowStockAlert() {
-  const low = items.filter(it => it.stock <= 5);
-  const box = document.getElementById('lowStockAlert');
-  box.innerHTML = low.length ? `<div class="alert-box">⚠️ <b>${low.length} सामान कम स्टॉक में:</b> ${low.map(x=>x.name).join(', ')}</div>` : '';
+function renderLowStockAlert(){
+  const low=items.filter(i=>i.stock<=5);
+  lowStockAlert.innerHTML=low.length?`<div class="alert-box">⚠️ कम स्टॉक: ${low.map(x=>x.name).join(', ')}</div>`:'';
 }
-function openAddItem() {
-  editingItemId = null;
-  document.getElementById('itemModalTitle').textContent = 'नया सामान जोड़ें';
-  ['itemName','itemPrice','itemStock','itemImage'].forEach(id => document.getElementById(id).value = '');
-  document.getElementById('itemModal').classList.remove('hidden');
+function openAddItem(){
+  editingItemId=null;itemModalTitle.textContent='नया सामान';
+  ['itemName','itemPrice','itemStock','itemImage'].forEach(id=>document.getElementById(id).value='');
+  itemModal.classList.remove('hidden');
 }
-function editItem(id) {
-  editingItemId = id;
-  const it = items.find(x => x.id === id);
-  document.getElementById('itemModalTitle').textContent = 'सामान एडिट करें';
-  document.getElementById('itemName').value = it.name;
-  document.getElementById('itemPrice').value = it.price;
-  document.getElementById('itemStock').value = it.stock;
-  document.getElementById('itemImage').value = it.image || '';
-  document.getElementById('itemModal').classList.remove('hidden');
+function editItem(id){
+  editingItemId=id;const i=items.find(x=>x.id===id);
+  itemModalTitle.textContent='सामान एडिट';itemName.value=i.name;
+  itemPrice.value=i.price;itemStock.value=i.stock;itemImage.value=i.image||'';
+  itemModal.classList.remove('hidden');
 }
-function closeItemModal() { document.getElementById('itemModal').classList.add('hidden'); }
-function saveItem() {
-  const name = document.getElementById('itemName').value.trim();
-  const price = parseFloat(document.getElementById('itemPrice').value);
-  const stock = parseInt(document.getElementById('itemStock').value || '0');
-  const image = document.getElementById('itemImage').value.trim();
-  if (!name || isNaN(price) || price < 0) { showMsg('नाम और सही दाम डालें'); return; }
-  if (editingItemId) {
-    const it = items.find(x => x.id === editingItemId);
-    it.name = name; it.price = price; it.stock = stock; it.image = image;
-    showMsg('सामान अपडेट हुआ');
-  } else {
-    items.push({ id: Date.now().toString(), name, price, stock, image });
-    showMsg('सामान जुड़ गया');
+function saveItem(){
+  const n=itemName.value.trim(),p=parseFloat(itemPrice.value),s=parseInt(itemStock.value||'0'),im=itemImage.value.trim();
+  if(!n||isNaN(p)||p<0){showMsg('नाम/दाम डालें');return}
+  if(editingItemId){
+    const i=items.find(x=>x.id===editingItemId);
+    i.name=n;i.price=p;i.stock=s;i.image=im;showMsg('अपडेट');
+  }else{
+    items.push({id:Date.now().toString(),name:n,price:p,stock:s,image:im});showMsg('जुड़ गया');
   }
-  saveData(); closeItemModal(); renderItems();
+  saveData();itemModal.classList.add('hidden');renderItems();
 }
-
-// RESTOCK
-function openRestockModal(id) {
-  restockingItemId = id;
-  const it = items.find(x => x.id === id);
-  document.getElementById('restockTitle').textContent = `स्टॉक बढ़ाएं: ${it.name}`;
-  document.getElementById('restockQty').value = '';
-  document.getElementById('restockModal').classList.remove('hidden');
+function openRestockModal(id){
+  restockingItemId=id;restockTitle.textContent='स्टॉक: '+items.find(x=>x.id===id).name;
+  restockQty.value='';restockModal.classList.remove('hidden');
 }
-function closeRestockModal() { document.getElementById('restockModal').classList.add('hidden'); }
-function confirmRestock() {
-  const qty = parseInt(document.getElementById('restockQty').value);
-  if (isNaN(qty) || qty <= 0) { showMsg('सही मात्रा डालें'); return; }
-  items.find(x => x.id === restockingItemId).stock += qty;
-  saveData(); closeRestockModal(); renderItems(); showMsg('स्टॉक बढ़ गया');
+function confirmRestock(){
+  const q=parseInt(restockQty.value);
+  if(isNaN(q)||q<=0){showMsg('मात्रा डालें');return}
+  items.find(x=>x.id===restockingItemId).stock+=q;
+  saveData();restockModal.classList.add('hidden');renderItems();showMsg('स्टॉक बढ़ा');
 }
-
-// CART
-function addToCart(id) {
-  const it = items.find(x => x.id === id);
-  if (!it || it.stock <= 0) { showMsg('स्टॉक खत्म है'); return; }
-  const existing = cart.find(c => c.id === id);
-  if (existing) {
-    if (existing.qty + 1 > it.stock) { showMsg('स्टॉक से ज़्यादा नहीं जोड़ सकते'); return; }
-    existing.qty++;
-  } else cart.push({ id, name: it.name, price: it.price, qty: 1 });
-  showMsg(`${it.name} Cart में जोड़ा गया`);
+function addToCart(id){
+  const i=items.find(x=>x.id===id);
+  if(!i||i.stock<=0){showMsg('स्टॉक खत्म');return}
+  const e=cart.find(c=>c.id===id);
+  if(e){
+    if(e.qty+1>i.stock){showMsg('स्टॉक कम');return}
+    e.qty++;
+  }else cart.push({id,name:i.name,price:i.price,qty:1});
+  showMsg(i.name+' जोड़ा गया');
 }
-function openCart() { showPage('cartPage'); }
-function renderCart() {
-  const box = document.getElementById('cartItems');
-  box.innerHTML = '';
-  if (cart.length === 0) { box.innerHTML = '<p style="color:#777;">Cart खाली है।</p>'; document.getElementById('cartTotal').textContent = 'कुल: ₹0'; return; }
-  let total = 0;
-  cart.forEach((c, idx) => {
-    total += c.price * c.qty;
-    const div = document.createElement('div');
-    div.className = 'cart-item';
-    div.innerHTML = `<span>${c.name} — ₹${c.price} × ${c.qty}</span>
-      <span>
-        <button class="btn" onclick="changeQty(${idx},-1)">-</button>
-        <button class="btn" onclick="changeQty(${idx},1)">+</button>
-        <button class="btn btn-red" onclick="removeFromCart(${idx})">✕</button>
-      </span>`;
-    box.appendChild(div);
+function renderCart(){
+  cartItems.innerHTML='';
+  if(!cart.length){cartItems.innerHTML='<p style="color:#777">Cart खाली</p>';cartTotal.textContent='कुल: ₹0';return}
+  let t=0;
+  cart.forEach((c,x)=>{
+    t+=c.price*c.qty;
+    const d=document.createElement('div');d.className='cart-item';
+    d.innerHTML=`<span>${c.name} — ₹${c.price} × ${c.qty}</span>
+    <span><button class="btn" onclick="changeQty(${x},-1)">-</button>
+    <button class="btn" onclick="changeQty(${x},1)">+</button>
+    <button class="btn btn-red" onclick="cart.splice(${x},1);renderCart()">✕</button></span>`;
+    cartItems.appendChild(d);
   });
-  const discount = parseFloat(document.getElementById('billDiscount').value || '0');
-  const finalTotal = Math.max(0, total - (isNaN(discount) ? 0 : discount));
-  document.getElementById('cartTotal').textContent = `कुल: ₹${finalTotal}`;
+  const d=parseFloat(billDiscount.value||'0');
+  cartTotal.textContent='कुल: ₹'+Math.max(0,t-(isNaN(d)?0:d));
 }
-function changeQty(idx, delta) {
-  const c = cart[idx];
-  const it = items.find(x => x.id === c.id);
-  if (delta > 0 && c.qty + 1 > it.stock) { showMsg('स्टॉक खत्म'); return; }
-  c.qty += delta;
-  if (c.qty <= 0) cart.splice(idx, 1);
-  renderCart();
+function changeQty(x,dl){
+  const c=cart[x],i=items.find(y=>y.id===c.id);
+  if(dl>0&&c.qty+1>i.stock){showMsg('स्टॉक खत्म');return}
+  c.qty+=dl;if(c.qty<=0)cart.splice(x,1);renderCart();
 }
-function removeFromCart(idx) { cart.splice(idx, 1); renderCart(); }
-function clearCart() { cart = []; renderCart(); }
-document.addEventListener('input', e => { if (e.target.id === 'billDiscount') renderCart(); });
+document.addEventListener('input',e=>{if(e.target.id==='billDiscount')renderCart()});
 
-function confirmCartBill() {
-  if (cart.length === 0) { showMsg('Cart खाली है'); return; }
-  for (const c of cart) {
-    const it = items.find(x => x.id === c.id);
-    if (!it || c.qty > it.stock) { showMsg(`स्टॉक खत्म: ${c.name}`); return; }
+function confirmCartBill(){
+  if(!cart.length){showMsg('Cart खाली');return}
+  for(const c of cart){
+    const i=items.find(y=>y.id===c.id);
+    if(!i||c.qty>i.stock){showMsg('स्टॉक खत्म: '+c.name);return}
   }
-  const mode = document.getElementById('billPaymentMode').value;
-  const custName = document.getElementById('billCustomer').value.trim();
-  const discount = parseFloat(document.getElementById('billDiscount').value || '0');
-  let subtotal = 0;
-  cart.forEach(c => { subtotal += c.price * c.qty; });
-  const total = Math.max(0, subtotal - (isNaN(discount) ? 0 : discount));
-  if (mode === 'udhaar' && !custName) { showMsg('उधार के लिए ग्राहक का नाम डालें'); return; }
-
-  cart.forEach(c => { items.find(x => x.id === c.id).stock -= c.qty; });
-
-  const bill = { id: Date.now().toString(), date: new Date().toLocaleString('hi-IN'), items: cart.map(c => ({ name: c.name, qty: c.qty, price: c.price })), subtotal, discount: isNaN(discount)?0:discount, total, mode, custName };
+  const mode=billPaymentMode.value,cn=billCustomer.value.trim(),d=parseFloat(billDiscount.value||'0');
+  let sub=0;cart.forEach(c=>sub+=c.price*c.qty);
+  const tot=Math.max(0,sub-(isNaN(d)?0:d));
+  if(mode==='udhaar'&&!cn){showMsg('उधार के लिए नाम डालें');return}
+  cart.forEach(c=>{items.find(y=>y.id===c.id).stock-=c.qty});
+  const bill={id:Date.now().toString(),date:new Date().toLocaleString('hi-IN'),items:cart.map(c=>({name:c.name,qty:c.qty,price:c.price})),subtotal:sub,discount:isNaN(d)?0:d,total:tot,mode,custName:cn};
   bills.push(bill);
-
-  if (mode === 'udhaar') {
-    let cust = customers.find(c => c.name.toLowerCase() === custName.toLowerCase());
-    if (!cust) { cust = { id: Date.now().toString(), name: custName, phone: '', transactions: [] }; customers.push(cust); }
-    cust.transactions.push({ date: new Date().toLocaleDateString('hi-IN'), type: 'udhaar', amount: total, note: cart.map(c => `${c.name} x ${c.qty}`).join(', ') });
+  if(mode==='udhaar'){
+    let cu=customers.find(c=>c.name.toLowerCase()===cn.toLowerCase());
+    if(!cu){cu={id:Date.now().toString(),name:cn,phone:'',transactions:[]};customers.push(cu)}
+    cu.transactions.push({date:new Date().toLocaleDateString('hi-IN'),type:'udhaar',amount:tot,note:cart.map(c=>c.name+' x'+c.qty).join(', ')});
   }
-
-  saveData();
-  generateReceipt(bill);
-  cart = [];
-  document.getElementById('billCustomer').value = '';
-  document.getElementById('billDiscount').value = '0';
-  renderCart(); renderItems();
-  showMsg(`बिल बन गया: ₹${total}`);
+  saveData();genReceipt(bill);cart=[];billCustomer.value='';billDiscount.value='0';
+  renderCart();renderItems();showMsg('बिल: ₹'+tot);
 }
-
+function genReceipt(b){
+  const ml=b.mode==='cash'?'नकद':(b.mode==='upi'?'UPI':'उधार');
+  const r=b.items.map(i=>`<tr><td>${i.name}</td><td>${i.qty}</td><td>₹${i.price}</td><td>₹${i.qty*i.price}</td></tr>`).join('');
+  const w=window.open('','_blank');
+  w.document.write(`<html><head><title>रसीद</title><style>body{font-family:sans-serif;padding:16px}table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #ccc;padding:6px;font-size:14px}</style></head><body>
+  <h2>दुकान के दाम</h2><p>${b.date}</p>${b.custName?'<p>ग्राहक: '+b.custName+'</p>':''}
+  <table><tr><th>सामान</th><th>मात्रा</th><th>दाम</th><th>कुल</th></tr>${r}</table>
+  <p>सब-टोटल: ₹${b.subtotal}</p><p>छूट: ₹${b.discount}</p><p><b>कुल: ₹${b.total}</b></p><p>भुगतान: ${ml}</p>
+  <button onclick="window.print()">प्रिंट</button></body></html>`);
+}
+function renderCustomers(){
+  let t=0;customers.forEach(c=>t+=custBal(c));
+  totalUdhaarBalance.textContent='कुल बकाया: ₹'+t;
+  const q=(customerSearch.value||'').trim().toLowerCase();
+  customersList.innerHTML='';
+  const f=customers.filter(c=>c.name.toLowerCase().includes(q)||(c.phone||'').includes(q));
+  if(!f.length){customersList.innerHTML='<p style="color:#777">कोई ग्राहक नहीं</p>';return}
+  f.forEach(c=>{
+    const d=document.createElement('div');d.className='customer-row';
+    d.innerHTML=`<span>${c.name}<br><small>${c.phone||''}</small></span><span class="bal">₹${custBal(c)}</span>`;
+    d.onclick=()=>openCustomer(c.id);customersList.appendChild(d);
+  });
+}
+function addCustomer(){
+  const n=newCustomerName.value.trim(),p=newCustomerPhone.value.trim();
+  if(!n){showMsg('नाम डालें');return}
+  if(!p){showMsg('नंबर अनिवार्य');return}
+  if(customers.some(c=>c.name.toLowerCase()===n.toLowerCase())){showMsg('ग्राहक पहले से है');return}
+  customers.push({id:Date.now().toString(),name:n,phone:p,transactions:[]});
+  saveData();newCustomerName.value='';newCustomerPhone.value='';renderCustomers();showMsg('जोड़ा गया');
+}
+function custBal(c){
+  let b=0;c.transactions.forEach(t=>b+=t.type==='udhaar'?t.amount:-t.amount);return b;
+}
+function openCustomer(id){
+  activeCustomerId=id;const c=customers.find(x=>x.id===id);
+  custNameTitle.textContent=c.name;custPhone.value=c.phone||'';showPage('customerPage');
+}
+function renderCustomerDetail(){
+  const c=customers.find(x=>x.id===activeCustomerId);if(!c)return;
+  custBalance.textContent='बकाया: ₹'+custBal(c);
+  txnList.innerHTML='';
+  if(!c.transactions.length){txnList.innerHTML='<p style="color:#777">कोई लेन-देन नहीं</p>';return}
+  [...c.transactions].reverse().forEach(t=>{
+    const d=document.createElement('div');d.className='txn-item';
+    d.innerHTML=`${t.date} - <b>${t.type==='udhaar'?'उधार':'जमा'}</b> ₹${t.amount} ${t.note?'('+t.note+')':''}`;
+    txnList.appendChild(d);
+  });
+}
+function addTransaction(type){
+  const c=customers.find(x=>x.id===activeCustomerId);
+  const a=parseFloat(txnAmount.value),n=txnNote.value.trim();
+  if(isNaN(a)||a<=0){showMsg('रकम डालें');return}
+  c.transactions.push({date:new Date().toLocaleDateString('hi-IN'),type,amount:a,note:n});
+  saveData();txnAmount.value='';txnNote.value='';renderCustomerDetail();
+  showMsg(type==='udhaar'?'उधार जोड़ा':'जमा जोड़ा');
+}
+function whatsappReminder(){
+  const c=customers.find(x=>x.id===activeCustomerId),p=custPhone.value.trim();
+  if(!p){showMsg('नंबर डालें');return}
+  c.phone=p;saveData();
+  const m=encodeURIComponent(`नमस्ते ${c.name}, बकाया ₹${custBal(c)} है। कृपया भुगतान करें। - दुकान के दाम`);
+  window.open(`https://wa.me/91${p.replace(/\D/g,'')}?text=${m}`,'_blank');
+}
+function whatsappFullReport(){
+  const c=customers.find(x=>x.id===activeCustomerId),p=custPhone.value.trim();
+  if(!p){showMsg('नंबर डालें');return}
+  c.phone=p;saveData();
+  let u=0,j=0;c.transactions.forEach(t=>t.type==='udhaar'?u+=t.amount:j+=t.amount);
+  const m=encodeURIComponent(`नमस्ते ${c.name}\nकुल उधार: ₹${u}\nकुल जमा: ₹${j}\nबकाया: ₹${u-j}\n- दुकान के दाम`);
+  window.open(`https://wa.me/91${p.replace(/\D/g,'')}?text=${m}`,'_blank');
+}
+function renderReports(){
+  const today=new Date().toLocaleDateString('hi-IN');
+  let tc=0,tu=0,td=0,ac=0,au=0,ad=0;
+  bills.forEach(b=>{
+    const d=b.date.split(',')[0];
+    if(b.mode==='cash'){ac+=b.total;if(d===today)tc+=b.total}
+    if(b.mode==='upi'){au+=b.total;if(d===today)tu+=b.total}
+    if(b.mode==='udhaar'){ad+=b.total;if(d===today)td+=b.total}
+  });
+  reportToday.innerHTML=`नकद: ₹${tc} | UPI: ₹${tu} | उधार: ₹${td}<br><b>कुल: ₹${tc+tu+td}</b>`;
+  reportTotal.innerHTML=`नकद: ₹${ac} | UPI: ₹${au} | उधार: ₹${ad}<br><b>कुल: ₹${ac+au+ad}</b>`;
+  billsHistory.innerHTML='';
+  [...bills].reverse().forEach(b=>{
+    const d=document.createElement('div');d.className='bill-row';
+    d.innerHTML=`<b>${b.date}</b> — ₹${b.total} (${b.mode}) ${b.custName?'- '+b.custName:''}
+    <br><small>${b.items.map(i=>i.name+' x'+i.qty).join(', ')}</small>`;
+    billsHistory
