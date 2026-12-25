@@ -189,7 +189,7 @@ function showMsg(t){
   setTimeout(()=>b.style.display='none',2500);
 }
 
-// ---------- PIN LOCK ----------
+// PIN LOCK
 window.onload=function(){
   const saved=localStorage.getItem('shop_pin');
   if(!saved){
@@ -203,49 +203,34 @@ window.onload=function(){
   }
   document.getElementById('pinModal').style.display='flex';
 };
-
 function checkPin(){
-  if(isPinLocked){
-    document.getElementById('pinError').textContent='कुछ देर रुकें, फिर कोशिश करें';
-    return;
-  }
+  if(isPinLocked){document.getElementById('pinError').textContent='कुछ देर रुकें, फिर कोशिश करें';return}
   const v=document.getElementById('pinInput').value.trim();
   const saved=localStorage.getItem('shop_pin');
-
   if(!saved){
     const confirmV=document.getElementById('pinConfirm').value.trim();
-    if(v.length!==4||isNaN(v)){
-      document.getElementById('pinError').textContent='4 अंकों का नंबर डालें';return;
-    }
-    if(v!==confirmV){
-      document.getElementById('pinError').textContent='दोनों PIN मेल नहीं खा रहे';return;
-    }
+    if(v.length!==4||isNaN(v)){document.getElementById('pinError').textContent='4 अंकों का नंबर डालें';return}
+    if(v!==confirmV){document.getElementById('pinError').textContent='दोनों PIN मेल नहीं खा रहे';return}
     localStorage.setItem('shop_pin',v);
     document.getElementById('pinModal').style.display='none';
     showMsg('नया PIN सेट हो गया');return;
   }
-
   if(v===saved){
     wrongPinCount=0;
     document.getElementById('pinModal').style.display='none';
     document.getElementById('pinError').textContent='';
     document.getElementById('pinInput').value='';return;
   }
-
   wrongPinCount++;
   document.getElementById('pinInput').value='';
   if(wrongPinCount>=3){
     isPinLocked=true;
     document.getElementById('pinError').textContent='3 बार गलत! 30 सेकंड बाद कोशिश करें';
-    setTimeout(()=>{
-      isPinLocked=false;wrongPinCount=0;
-      document.getElementById('pinError').textContent='';
-    },30000);
+    setTimeout(()=>{isPinLocked=false;wrongPinCount=0;document.getElementById('pinError').textContent='';},30000);
   }else{
     document.getElementById('pinError').textContent='गलत PIN ('+(3-wrongPinCount)+' मौके बचे)';
   }
 }
-
 function changePin(){
   const oldPin=prompt('पुराना PIN डालें:');
   if(oldPin!==localStorage.getItem('shop_pin')){alert('गलत पुराना PIN');return}
@@ -257,21 +242,7 @@ function changePin(){
   alert('PIN बदल गया!');
 }
 
-// Auto-lock 2 minutes in background
-let lockTimer;
-document.addEventListener('visibilitychange',()=>{
-  if(document.hidden){
-    lockTimer=setTimeout(()=>{
-      document.getElementById('pinModal').style.display='flex';
-      document.getElementById('pinInput').value='';
-      document.getElementById('pinConfirm').value='';
-    },120000);
-  }else{
-    clearTimeout(lockTimer);
-  }
-});
-
-// ---------- NAVIGATION ----------
+// NAVIGATION
 function showPage(id){
   ['homePage','cartPage','udhaarPage','customerPage','reportPage'].forEach(p=>{
     document.getElementById(p).classList.toggle('hidden',p!==id)
@@ -286,7 +257,7 @@ function showPage(id){
   if(id==='reportPage')renderReports();
 }
 
-// ---------- ITEMS ----------
+// ITEMS
 function renderItems(){
   const q=document.getElementById('searchInput').value.trim().toLowerCase();
   const l=document.getElementById('itemsList');l.innerHTML='';
@@ -354,7 +325,7 @@ function confirmRestock(){
   saveData();document.getElementById('restockModal').classList.add('hidden');renderItems();showMsg('स्टॉक बढ़ गया');
 }
 
-// ---------- CART ----------
+// CART
 function addToCart(id){
   const i=items.find(x=>x.id===id);
   if(!i||i.stock<=0){showMsg('स्टॉक खत्म है');return}
@@ -420,4 +391,15 @@ function genReceipt(b){
   w.document.write(`<html><head><title>रसीद</title><style>body{font-family:sans-serif;padding:16px}table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #ccc;padding:6px;font-size:14px}</style></head><body>
   <h2>दुकान के दाम</h2><p>${b.date}</p>${b.custName?'<p>ग्राहक: '+b.custName+'</p>':''}
   <table><tr><th>सामान</th><th>मात्रा</th><th>दाम</th><th>कुल</th></tr>${r}</table>
-  <p>सब-टोटल: ₹${b.subtotal}</p><p>छूट: ₹${b.discount}</p><p><b>कुल: ₹${b.total}</b></p><p>भुगतान: ${ml
+  <p>सब-टोटल: ₹${b.subtotal}</p><p>छूट: ₹${b.discount}</p><p><b>कुल: ₹${b.total}</b></p><p>भुगतान: ${ml}</p>
+  <button onclick="window.print()">प्रिंट</button></body></html>`);
+}
+
+// CUSTOMERS
+function renderCustomers(){
+  let t=0;customers.forEach(c=>t+=custBal(c));
+  document.getElementById('totalUdhaarBalance').textContent='कुल बकाया: ₹'+t;
+  const q=(document.getElementById('customerSearch').value||'').trim().toLowerCase();
+  const l=document.getElementById('customersList');l.innerHTML='';
+  const f=customers.filter(c=>c.name.toLowerCase().includes(q)||(c.phone||'').includes(q));
+  if(!f.length){l.innerHTML='<p style="color:#777;pad
