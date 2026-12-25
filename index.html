@@ -41,7 +41,7 @@ nav button.active{background:#e3f2fd;color:#1565c0;font-weight:bold}
 .bill-row{background:#fff;padding:10px;border-radius:8px;margin:6px 0;font-size:14px}
 .alert-box{background:#fff3cd;border-left:4px solid #ffc107;padding:8px 10px;border-radius:6px;margin:6px 0;font-size:13px}
 #pinModal{background:#fff;z-index:9999;display:flex}
-#pinInput{text-align:center;font-size:24px;letter-spacing:8px}
+#pinInput,#pinConfirm{text-align:center;font-size:24px;letter-spacing:8px}
 </style>
 </head>
 <body>
@@ -51,6 +51,7 @@ nav button.active{background:#e3f2fd;color:#1565c0;font-weight:bold}
   <button class="btn" style="padding:6px 10px;font-size:13px;" onclick="changePin()">🔑 PIN बदलें</button>
 </header>
 
+<!-- HOME PAGE -->
 <div id="homePage" class="container">
   <input type="text" id="searchInput" placeholder="सामान खोजें..." oninput="renderItems()">
   <div class="row">
@@ -63,6 +64,7 @@ nav button.active{background:#e3f2fd;color:#1565c0;font-weight:bold}
   <div id="itemsList"></div>
 </div>
 
+<!-- CART PAGE -->
 <div id="cartPage" class="container hidden">
   <div class="section-title">🧾 बिल बनाएं</div>
   <div id="cartItems"></div>
@@ -81,6 +83,7 @@ nav button.active{background:#e3f2fd;color:#1565c0;font-weight:bold}
   </div>
 </div>
 
+<!-- UDHAAR PAGE -->
 <div id="udhaarPage" class="container hidden">
   <div class="section-title">उधार खाता</div>
   <div class="balance" id="totalUdhaarBalance">कुल बकाया: ₹0</div>
@@ -91,6 +94,7 @@ nav button.active{background:#e3f2fd;color:#1565c0;font-weight:bold}
   <div id="customersList"></div>
 </div>
 
+<!-- CUSTOMER DETAIL PAGE -->
 <div id="customerPage" class="container hidden">
   <h2 id="custNameTitle"></h2>
   <button class="btn" onclick="showPage('udhaarPage')">वापस</button>
@@ -110,6 +114,7 @@ nav button.active{background:#e3f2fd;color:#1565c0;font-weight:bold}
   <div id="txnList"></div>
 </div>
 
+<!-- REPORT PAGE -->
 <div id="reportPage" class="container hidden">
   <div class="section-title">📊 बिक्री रिपोर्ट</div>
   <div class="bill-row"><b>आज की बिक्री</b><div id="reportToday"></div></div>
@@ -118,6 +123,7 @@ nav button.active{background:#e3f2fd;color:#1565c0;font-weight:bold}
   <div id="billsHistory"></div>
 </div>
 
+<!-- ITEM MODAL -->
 <div id="itemModal" class="modal hidden">
   <div class="modal-box">
     <h3 id="itemModalTitle">नया सामान</h3>
@@ -132,6 +138,7 @@ nav button.active{background:#e3f2fd;color:#1565c0;font-weight:bold}
   </div>
 </div>
 
+<!-- RESTOCK MODAL -->
 <div id="restockModal" class="modal hidden">
   <div class="modal-box">
     <h3 id="restockTitle">स्टॉक बढ़ाएं</h3>
@@ -143,13 +150,14 @@ nav button.active{background:#e3f2fd;color:#1565c0;font-weight:bold}
   </div>
 </div>
 
-<!-- PIN LOCK MODAL -->
+<!-- PIN MODAL -->
 <div id="pinModal" class="modal">
   <div class="modal-box" style="text-align:center">
     <h3 id="pinTitle">🔒 ऐप लॉक</h3>
     <p id="pinSub" style="font-size:14px;color:#555;margin-bottom:8px;">4-अंकों का PIN डालें</p>
     <input type="password" id="pinInput" maxlength="4" placeholder="••••" inputmode="numeric">
-    <button class="btn btn-primary" onclick="checkPin()">खोलें</button>
+    <input type="password" id="pinConfirm" maxlength="4" placeholder="नया PIN दोबारा" inputmode="numeric" class="hidden">
+    <button class="btn btn-primary" onclick="checkPin()">आगे बढ़ें</button>
     <p id="pinError" style="color:#c62828;font-size:13px"></p>
   </div>
 </div>
@@ -181,18 +189,21 @@ function showMsg(t){
   setTimeout(()=>b.style.display='none',2500);
 }
 
-// PIN LOCK
+// ---------- PIN LOCK ----------
 window.onload=function(){
   const saved=localStorage.getItem('shop_pin');
   if(!saved){
     document.getElementById('pinTitle').textContent='🔐 नया PIN सेट करें';
-    document.getElementById('pinSub').textContent='पहली बार: 4-अंकों का PIN सेट करें';
+    document.getElementById('pinSub').textContent='पहली बार: 4-अंकों का नया PIN डालें';
+    document.getElementById('pinConfirm').classList.remove('hidden');
   }else{
     document.getElementById('pinTitle').textContent='🔒 ऐप लॉक';
-    document.getElementById('pinSub').textContent='4-अंकों का PIN डालें';
+    document.getElementById('pinSub').textContent='अपना 4-अंकों का PIN डालें';
+    document.getElementById('pinConfirm').classList.add('hidden');
   }
   document.getElementById('pinModal').style.display='flex';
 };
+
 function checkPin(){
   if(isPinLocked){
     document.getElementById('pinError').textContent='कुछ देर रुकें, फिर कोशिश करें';
@@ -200,20 +211,27 @@ function checkPin(){
   }
   const v=document.getElementById('pinInput').value.trim();
   const saved=localStorage.getItem('shop_pin');
+
   if(!saved){
+    const confirmV=document.getElementById('pinConfirm').value.trim();
     if(v.length!==4||isNaN(v)){
       document.getElementById('pinError').textContent='4 अंकों का नंबर डालें';return;
+    }
+    if(v!==confirmV){
+      document.getElementById('pinError').textContent='दोनों PIN मेल नहीं खा रहे';return;
     }
     localStorage.setItem('shop_pin',v);
     document.getElementById('pinModal').style.display='none';
     showMsg('नया PIN सेट हो गया');return;
   }
+
   if(v===saved){
     wrongPinCount=0;
     document.getElementById('pinModal').style.display='none';
     document.getElementById('pinError').textContent='';
     document.getElementById('pinInput').value='';return;
   }
+
   wrongPinCount++;
   document.getElementById('pinInput').value='';
   if(wrongPinCount>=3){
@@ -227,6 +245,7 @@ function checkPin(){
     document.getElementById('pinError').textContent='गलत PIN ('+(3-wrongPinCount)+' मौके बचे)';
   }
 }
+
 function changePin(){
   const oldPin=prompt('पुराना PIN डालें:');
   if(oldPin!==localStorage.getItem('shop_pin')){alert('गलत पुराना PIN');return}
@@ -238,6 +257,21 @@ function changePin(){
   alert('PIN बदल गया!');
 }
 
+// Auto-lock 2 minutes in background
+let lockTimer;
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){
+    lockTimer=setTimeout(()=>{
+      document.getElementById('pinModal').style.display='flex';
+      document.getElementById('pinInput').value='';
+      document.getElementById('pinConfirm').value='';
+    },120000);
+  }else{
+    clearTimeout(lockTimer);
+  }
+});
+
+// ---------- NAVIGATION ----------
 function showPage(id){
   ['homePage','cartPage','udhaarPage','customerPage','reportPage'].forEach(p=>{
     document.getElementById(p).classList.toggle('hidden',p!==id)
@@ -252,6 +286,7 @@ function showPage(id){
   if(id==='reportPage')renderReports();
 }
 
+// ---------- ITEMS ----------
 function renderItems(){
   const q=document.getElementById('searchInput').value.trim().toLowerCase();
   const l=document.getElementById('itemsList');l.innerHTML='';
@@ -319,6 +354,7 @@ function confirmRestock(){
   saveData();document.getElementById('restockModal').classList.add('hidden');renderItems();showMsg('स्टॉक बढ़ गया');
 }
 
+// ---------- CART ----------
 function addToCart(id){
   const i=items.find(x=>x.id===id);
   if(!i||i.stock<=0){showMsg('स्टॉक खत्म है');return}
@@ -384,26 +420,4 @@ function genReceipt(b){
   w.document.write(`<html><head><title>रसीद</title><style>body{font-family:sans-serif;padding:16px}table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #ccc;padding:6px;font-size:14px}</style></head><body>
   <h2>दुकान के दाम</h2><p>${b.date}</p>${b.custName?'<p>ग्राहक: '+b.custName+'</p>':''}
   <table><tr><th>सामान</th><th>मात्रा</th><th>दाम</th><th>कुल</th></tr>${r}</table>
-  <p>सब-टोटल: ₹${b.subtotal}</p><p>छूट: ₹${b.discount}</p><p><b>कुल: ₹${b.total}</b></p><p>भुगतान: ${ml}</p>
-  <button onclick="window.print()">प्रिंट</button></body></html>`);
-}
-
-function renderCustomers(){
-  let t=0;customers.forEach(c=>t+=custBal(c));
-  document.getElementById('totalUdhaarBalance').textContent='कुल बकाया: ₹'+t;
-  const q=(document.getElementById('customerSearch').value||'').trim().toLowerCase();
-  const l=document.getElementById('customersList');l.innerHTML='';
-  const f=customers.filter(c=>c.name.toLowerCase().includes(q)||(c.phone||'').includes(q));
-  if(!f.length){l.innerHTML='<p style="color:#777;padding:8px">कोई ग्राहक नहीं</p>';return}
-  f.forEach(c=>{
-    const d=document.createElement('div');d.className='customer-row';
-    d.innerHTML=`<span>${c.name}<br><small>${c.phone||''}</small></span><span class="bal">₹${custBal(c)}</span>`;
-    d.onclick=()=>openCustomer(c.id);l.appendChild(d);
-  });
-}
-function addCustomer(){
-  const n=document.getElementById('newCustomerName').value.trim();
-  const p=document.getElementById('newCustomerPhone').value.trim();
-  if(!n){showMsg('नाम डालें');return}
-  if(!p){showMsg('मोबाइल नंबर अनिवार्य है');return}
-  if(customers.some(c=>c.name.toLowerCase()===n.toL
+  <p>सब-टोटल: ₹${b.subtotal}</p><p>छूट: ₹${b.discount}</p><p><b>कुल: ₹${b.total}</b></p><p>भुगतान: ${ml
