@@ -1,175 +1,101 @@
 <!DOCTYPE html>
-<html lang="hi">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>दुकान के दाम</title>
+<html lang="hi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>दुकान के दाम</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:sans-serif;background:#f1f1f1;color:#111;padding-bottom:150px}
-body.dark{background:#15181c;color:#eee}
-body.dark .card,body.dark .stat,body.dark nav,body.dark #bg{background:#22262b;color:#eee}
-body.dark input,body.dark textarea,body.dark select{background:#2c3137;color:#eee;border-color:#444}
-body.dark button{background:#3a4047;color:#eee}
-body.dark button.p{background:#0d6efd}
-body.dark nav button.on{background:#1d2b44;color:#7db0ff}
-header{background:#0d6efd;color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center}
-header b{font-size:20px}
-header small{display:block;font-size:12px;opacity:.9}
-.sec{display:none;padding:12px}
-.sec.on{display:block}
-.card{background:#fff;border-radius:12px;padding:12px;margin-bottom:10px;box-shadow:0 1px 3px #0002}
-.row{display:flex;gap:8px;align-items:center}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
-.stat{background:#fff;border-radius:12px;padding:12px}
-.stat small{color:#777;display:block}
-.stat b{font-size:20px}
-input,select,textarea{width:100%;padding:12px;border:1px solid #ccc;border-radius:8px;font-size:16px;margin-bottom:8px;font-family:inherit}
-label{font-size:13px;color:#777;display:block;margin-bottom:2px}
-button{border:none;border-radius:8px;padding:10px 14px;font-size:15px;background:#e5e5e5}
-button.p{background:#0d6efd;color:#fff}
-button.big{width:100%;padding:14px;font-size:17px;margin-bottom:10px}
-img.ph{width:56px;height:56px;border-radius:8px;object-fit:cover;background:#ddd}
-.ph0{width:56px;height:56px;border-radius:8px;background:#ddd;display:flex;align-items:center;justify-content:center;font-size:24px;color:#333}
-.low{background:#dc3545;color:#fff;font-size:11px;padding:2px 8px;border-radius:10px}
-.tag{font-size:11px;padding:2px 8px;border-radius:10px;color:#fff}
-.warn{background:#fff3cd;color:#664d03;border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:13px}
-.badge{background:#0d6efd;color:#fff;min-width:26px;height:26px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:14px}
-.tap{cursor:pointer}
-.g{color:#198754}.r{color:#dc3545}
-nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff;border-top:1px solid #ddd;z-index:50}
-nav button{flex:1;background:none;border-radius:0;padding:12px 2px;font-size:13px}
-nav button.on{color:#0d6efd;font-weight:bold;background:#e8f0ff}
-#fab{position:fixed;right:16px;bottom:140px;width:56px;height:56px;border-radius:50%;background:#0d6efd;color:#fff;font-size:28px;z-index:60}
-#cbar{position:fixed;left:8px;right:8px;bottom:56px;background:#0d6efd;color:#fff;border-radius:12px;padding:10px 14px;display:none;justify-content:space-between;align-items:center;z-index:55}
-#cbar button{background:#fff;color:#0d6efd;font-weight:bold}
-#bg{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:#fff;z-index:200;overflow-y:auto;padding:16px}
-#bg.on{display:block}
-#sheet{max-width:420px;margin:0 auto;padding-bottom:40px}
-#toast{position:fixed;top:70px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:20px;display:none;z-index:300;font-size:14px}
-.bar{background:#0d6efd;border-radius:4px 4px 0 0;width:100%}
-.chip{padding:8px 14px;border-radius:18px;background:#e5e5e5;font-size:14px;color:#111}
-.chip.on{background:#0d6efd;color:#fff}
-@media print{header,nav,#fab,#cbar,.noprint{display:none!important}}
-</style>
-</head>
-<body>
-<header><div><b id="shopN">दुकान के दाम</b><small id="shopP"></small></div><div class="row"><button onclick="settings()">⚙️</button><button onclick="dark()">🌙</button></div></header>
-
-<div id="home" class="sec on">
- <div id="lowBanner"></div>
- <div class="grid">
-  <div class="stat"><small>कुल सामान</small><b id="sCount">0</b></div>
-  <div class="stat"><small>कम स्टॉक</small><b id="sLow">0</b></div>
-  <div class="stat"><small>स्टॉक लागत (होलसेल)</small><b id="sCost">₹0</b></div>
-  <div class="stat"><small>स्टॉक बिक्री मूल्य</small><b id="sVal">₹0</b></div>
- </div>
- <div class="stat" style="margin-bottom:10px"><small>संभावित मुनाफ़ा</small><b id="sProf" class="g">₹0</b></div>
- <button class="p big" onclick="addP()">+ नया सामान जोड़ें</button>
- <input id="q" placeholder="सामान खोजें" oninput="rHome()">
- <select id="sortb" onchange="rHome()"><option value="">क्रम: जैसा जोड़ा</option><option value="profit">मुनाफ़ा ज़्यादा से कम</option><option value="stock">स्टॉक कम से ज़्यादा</option><option value="name">नाम से</option></select>
- <p style="font-size:13px;color:#777;margin:0 0 8px">👆 सामान पर टैप करें, वो बिल में जुड़ जाएगा</p>
- <div id="plist"></div>
- <div class="row" style="margin-top:10px"><button onclick="backup()">बैकअप सेव करें</button><button onclick="document.getElementById('rf').click()">बैकअप वापस लाएं</button><input id="rf" type="file" accept=".json" style="display:none" onchange="restore(this)"></div>
-</div>
-
-<div id="udhaar" class="sec">
- <div class="stat" style="margin-bottom:10px"><small>कुल उधार</small><b id="uTot">₹0</b></div>
- <button class="p big" onclick="addC()">+ उधार जोड़ें</button>
- <div id="ulist"></div>
-</div>
-
-<div id="bill" class="sec">
- <div class="card"><b>कार्ट</b><div id="cart"></div>
-  <div class="row"><span style="flex:1">छूट (₹)</span><input id="disc" type="number" placeholder="0" style="width:110px;margin:0" oninput="rBill();rBar()"></div>
-  <p><b id="cTot">कुल: ₹0</b></p>
-  <input id="cName" list="custs" placeholder="ग्राहक का नाम (उधार के लिए ज़रूरी)">
-  <datalist id="custs"></datalist>
-  <div class="row"><button class="p" style="flex:1" onclick="mkBill('नकद')">नकद बिल</button><button class="p" style="flex:1" onclick="mkBill('उधार')">उधार बिल</button></div></div>
- <button class="p big" onclick="pick()">+ सामान जोड़ें</button>
- <h3>बिल इतिहास</h3>
- <input id="bq" placeholder="ग्राहक का नाम या बिल नं. खोजें" oninput="rBill()">
- <div class="row" style="margin-bottom:10px;flex-wrap:wrap"><span class="chip on" id="f-all" onclick="setF('all')">सब</span><span class="chip" id="f-नकद" onclick="setF('नकद')">नकद</span><span class="chip" id="f-उधार" onclick="setF('उधार')">उधार</span><span class="chip" id="f-today" onclick="setF('today')">आज</span></div>
- <div id="blist"></div>
-</div>
-
-<div id="sales" class="sec">
- <div class="row" style="margin-bottom:10px"><button onclick="per=1;rSales()">आज</button><button onclick="per=7;rSales()">7 दिन</button><button onclick="per=30;rSales()">महीना</button><button onclick="per=9999;rSales()">सब</button></div>
- <div class="grid"><div class="stat"><small>कुल बिक्री</small><b id="tS">₹0</b></div><div class="stat"><small>बिल</small><b id="tB">0</b></div><div class="stat"><small>नकद</small><b id="tC">₹0</b></div><div class="stat"><small>उधार</small><b id="tU">₹0</b></div><div class="stat"><small>मुनाफ़ा</small><b id="tP" class="g">₹0</b></div></div>
- <div class="card"><b>पिछले 7 दिन</b><div id="chart" style="display:flex;gap:6px;align-items:flex-end;height:110px;margin-top:8px"></div></div>
- <div class="card"><b>सबसे ज़्यादा बिकने वाले</b><div id="top"></div></div>
- <button onclick="csv()" style="width:100%">बिक्री डाउनलोड करें</button>
-</div>
-
-<button id="fab" onclick="fab()">+</button>
-<div id="cbar"><span id="cbarT"></span><button onclick="tab('bill')">बिल बनाएं</button></div>
-<nav>
- <button id="t-home" class="on" onclick="tab('home')">🏠 होम</button>
- <button id="t-udhaar" onclick="tab('udhaar')">📒 उधार</button>
- <button id="t-bill" onclick="tab('bill')">🧾 बिल</button>
- <button id="t-sales" onclick="tab('sales')">📊 बिक्री</button>
-</nav>
-<div id="bg"><div id="sheet"></div></div>
-<div id="toast"></div>
-
+body{margin:0;font-family:sans-serif;background:#f1f1f1;padding-bottom:70px}
+header{background:#0d6efd;color:#fff;padding:14px;font-size:20px;font-weight:bold}
+main{padding:12px}
+.c{background:#fff;border-radius:12px;padding:12px;margin-bottom:10px}
+.r{display:flex;gap:8px;align-items:center}
+input{width:100%;padding:12px;border:1px solid #ccc;border-radius:8px;font-size:16px;margin-bottom:8px}
+button{border:0;border-radius:8px;padding:10px 14px;font-size:15px;background:#e5e5e5}
+.p{background:#0d6efd;color:#fff}.w{width:100%}
+img{width:56px;height:56px;border-radius:8px;object-fit:cover}
+.nb{width:56px;height:56px;border-radius:8px;background:#ddd;display:flex;align-items:center;justify-content:center;font-size:24px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff;border-top:1px solid #ddd}
+nav button{flex:1;background:none;border-radius:0;padding:14px 2px}
+nav .on{color:#0d6efd;font-weight:bold;background:#e8f0ff}
+#m{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:#fff;overflow:auto;padding:16px;z-index:9}
+.g{color:#198754}.red{color:#dc3545}
+</style></head><body>
+<header>दुकान के दाम</header><main id="v"></main>
+<nav><button data-a="tab" data-t="home">🏠 होम</button><button data-a="tab" data-t="udhaar">📒 उधार</button><button data-a="tab" data-t="bill">🧾 बिल</button><button data-a="tab" data-t="sales">📊 बिक्री</button></nav>
+<div id="m"></div>
 <script>
-var D={p:[],c:[],b:[],cart:[],shop:{n:'',tel:''},dark:0,seq:0};
-var cur='home',per=7,pend='',editId=null,flt='all',db=null,ready=false;
+var D={p:[],c:[],b:[],cart:[],seq:0},T='home',db=null,ok=false,pic='',eid=0,F='',PER=7;
 function $(i){return document.getElementById(i)}
-function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
-function fill(){D.p=D.p||[];D.c=D.c||[];D.b=D.b||[];D.cart=D.cart||[];D.shop=D.shop||{n:'',tel:''};D.seq=D.seq||0;D.p.forEach(function(p){p.cost=p.cost||0;p.hist=p.hist||[];p.sup=p.sup||'';p.bd=p.bd||'';p.st=p.st||0})}
-function save(){if(!ready){toast('रुकिए, डेटा खुल रहा है');return}var t=db.transaction('s','readwrite');t.objectStore('s').put(D,'dk');t.onabort=function(){alert('सेव नहीं हुआ! फ़ोन में जगह देखें')}}
-function today(){var d=new Date();return new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10)}
-function toast(t){var e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(window.tt);window.tt=setTimeout(function(){e.style.display='none'},1200)}
-function tab(t){cur=t;['home','udhaar','bill','sales'].forEach(function(s){$(s).classList.toggle('on',s==t);$('t-'+s).classList.toggle('on',s==t)});$('fab').style.display=(t=='sales')?'none':'block';closeS();rAll();window.scrollTo(0,0)}
-function rAll(){rHome();rUdhaar();rBill();rSales();rBar();rHead()}
-function rHead(){$('shopN').textContent=D.shop.n||'दुकान के दाम';$('shopP').textContent=D.shop.tel||'';document.body.classList.toggle('dark',!!D.dark)}
-function dark(){D.dark=D.dark?0:1;save();rHead()}
-function openS(h){$('sheet').innerHTML=h;$('bg').classList.add('on');$('bg').scrollTop=0}
-function closeS(){$('bg').classList.remove('on');pend='';editId=null}
-function fab(){if(cur=='home')addP();else if(cur=='udhaar')addC();else pick()}
-function readPhoto(inp){var f=inp.files[0];if(!f)return;var r=new FileReader();r.onload=function(e){var im=new Image();im.onload=function(){var m=360,s=Math.min(1,m/Math.max(im.width,im.height));var c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);pend=c.toDataURL('image/jpeg',0.7);$('pv').src=pend;$('pv').style.display='block'};im.src=e.target.result};r.readAsDataURL(f)}
-function photoUI(){return '<div class="row"><button style="flex:1" onclick="$(\'cam\').click()">📷 कैमरा</button><button style="flex:1" onclick="$(\'gal\').click()">🖼️ गैलरी</button></div><input id="cam" type="file" accept="image/*" capture="environment" style="display:none" onchange="readPhoto(this)"><input id="gal" type="file" accept="image/*" style="display:none" onchange="readPhoto(this)"><img id="pv" style="display:none;width:100%;max-height:160px;object-fit:cover;border-radius:8px;margin:8px 0"><small>कैमरा न खुले तो गैलरी चुनें</small>'}
-function head(t){return '<div class="row" style="justify-content:space-between;margin-bottom:12px"><h3 style="margin:0">'+t+'</h3><button onclick="closeS()">✕</button></div>'}
-function settings(){openS(head('दुकान की जानकारी')+'<input id="sn" placeholder="दुकान का नाम" value="'+esc(D.shop.n)+'"><input id="st2" type="tel" placeholder="फोन" value="'+esc(D.shop.tel)+'"><button class="p big" onclick="saveSet()">सेव करें</button>')}
-function saveSet(){D.shop.n=$('sn').value.trim();D.shop.tel=$('st2').value.trim();save();closeS();rAll()}
-
-function pForm(p){return '<label>सामान का नाम</label><input id="n" placeholder="जैसे चावल" value="'+esc(p.n)+'"><label>होलसेल रेट (₹ प्रति पीस) - कितने में आया</label><input id="cp2" type="number" placeholder="जैसे 40" value="'+(p.cost||'')+'"><label>बिक्री रेट (₹) - कितने में बेचना है</label><input id="pr" type="number" placeholder="जैसे 50" value="'+(p.pr||'')+'"><label>स्टॉक (पीस)</label><input id="st" type="number" placeholder="0" value="'+(p.st===''?'':p.st)+'"><label>होलसेल दुकान / सप्लायर (ज़रूरी नहीं)</label><input id="sup" placeholder="नाम" value="'+esc(p.sup)+'"><label>खरीद की तारीख</label><input id="bd" type="date" value="'+(p.bd||today())+'">'}
-function addP(){editId=null;pend='';openS(head('नया सामान जोड़ें')+pForm({n:'',cost:'',pr:'',st:'',sup:'',bd:''})+photoUI()+'<div class="row" style="margin-top:10px"><button style="flex:1" onclick="closeS()">रद्द करें</button><button class="p" style="flex:1" onclick="saveP()">सेव करें</button></div>')}
-function editP(id){var p=D.p.find(function(a){return a.id==id});editId=id;pend=p.ph||'';openS(head('सामान बदलें')+pForm(p)+photoUI()+'<div class="row" style="margin-top:10px"><button style="flex:1" onclick="closeS()">रद्द करें</button><button class="p" style="flex:1" onclick="saveP()">सेव करें</button></div>');if(pend){$('pv').src=pend;$('pv').style.display='block'}}
-function saveP(){var n=$('n').value.trim(),p=+$('pr').value,c=+$('cp2').value||0;if(!n||!p){alert('नाम और बिक्री रेट भरें');return}
-if(c>p&&!confirm('होलसेल रेट बिक्री रेट से ज़्यादा है, नुकसान होगा। फिर भी सेव करें?'))return;
-if(editId){var x=D.p.find(function(a){return a.id==editId});if(x.cost!=c)x.hist.push({d:Date.now(),old:x.cost,nw:c});x.n=n;x.pr=p;x.cost=c;x.st=+$('st').value||0;x.sup=$('sup').value;x.bd=$('bd').value;x.ph=pend}
-else D.p.push({id:Date.now(),n:n,pr:p,cost:c,st:+$('st').value||0,sup:$('sup').value,bd:$('bd').value,ph:pend,hist:c?[{d:Date.now(),old:0,nw:c}]:[]});
-save();closeS();rAll()}
-function addStock(id){var p=D.p.find(function(a){return a.id==id});openS(head('स्टॉक जोड़ें: '+esc(p.n))+'<p>अभी स्टॉक '+p.st+' पीस, होलसेल रेट ₹'+p.cost+'</p><label>कितने पीस आए</label><input id="as" type="number" placeholder="पीस"><label>इस बार का होलसेल रेट (₹ प्रति पीस)</label><input id="ac" type="number" placeholder="'+p.cost+'" value="'+p.cost+'"><button class="p big" onclick="doAddStock('+id+')">जोड़ें</button>')}
-function doAddStock(id){var p=D.p.find(function(a){return a.id==id});var q=+$('as').value,c=+$('ac').value;if(!(q>0)){alert('पीस लिखें');return}
-var avg=(p.st*p.cost+q*c)/(p.st+q);if(c!=p.cost)p.hist.push({d:Date.now(),old:p.cost,nw:c});p.cost=Math.round(avg*100)/100;p.st+=q;p.bd=today();save();closeS();rAll();toast('स्टॉक जुड़ गया, औसत होलसेल ₹'+p.cost)}
-function rateHist(id){var p=D.p.find(function(a){return a.id==id});openS(head('रेट इतिहास: '+esc(p.n))+(p.hist.slice().reverse().map(function(h){return '<div class="card">'+new Date(h.d).toLocaleDateString('hi-IN')+'<br>होलसेल रेट: ₹'+h.old+' → <b>₹'+h.nw+'</b></div>'}).join('')||'<p>कोई इतिहास नहीं</p>')+'<button style="width:100%" onclick="closeS()">बंद करें</button>')}
-function stk(id,d){var x=D.p.find(function(a){return a.id==id});x.st=Math.max(0,x.st+d);save();rAll()}
-function delP(id){if(confirm('हटाएं?')){D.p=D.p.filter(function(a){return a.id!=id});D.cart=D.cart.filter(function(a){return a.id!=id});save();rAll()}}
+function E(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')}
+function P(id){return D.p.find(function(a){return a.id==id})}
+function C(id){return D.c.find(function(a){return a.id==id})}
+function save(){if(!ok)return;try{db.transaction('s','readwrite').objectStore('s').put(D,'d')}catch(e){alert('सेव नहीं हुआ, फ़ोन में जगह देखें')}}
+function load(cb){try{var o=indexedDB.open('dk2',1);o.onupgradeneeded=function(){o.result.createObjectStore('s')};o.onerror=function(){ok=false;cb()};o.onsuccess=function(){db=o.result;var g=db.transaction('s').objectStore('s').get('d');g.onsuccess=function(){if(g.result)D=g.result;ok=true;cb()};g.onerror=function(){ok=true;cb()}}}catch(e){cb()}}
+function sh(h){$('m').innerHTML=h;$('m').style.display='block'}
+function cl(){$('m').style.display='none';pic='';eid=0}
+function wn(t){t=String(t||'').replace(/\D/g,'');return t.length==10?'91'+t:t}
+function sd(n){var d=new Date();d.setHours(0,0,0,0);return d.getTime()-(n-1)*864e5}
 function inCart(id){var x=D.cart.find(function(a){return a.id==id});return x?x.q:0}
-function tapP(id){var p=D.p.find(function(a){return a.id==id});if(!p)return;var x=D.cart.find(function(a){return a.id==id});if(x){if(x.q<p.st)x.q++;else{toast('स्टॉक पूरा हो गया');return}}else if(p.st>0)D.cart.push({id:id,n:p.n,pr:p.pr,cost:p.cost||0,q:1});else{toast('स्टॉक नहीं है');return}save();toast(p.n+' बिल में जुड़ा');rAll()}
-function rHome(){var q=$('q').value.toLowerCase();var l=D.p.filter(function(p){return p.n.toLowerCase().indexOf(q)>-1});var low=D.p.filter(function(p){return p.st<5});
-var so=$('sortb').value;if(so=='profit')l.sort(function(a,b){return (b.pr-b.cost)-(a.pr-a.cost)});if(so=='stock')l.sort(function(a,b){return a.st-b.st});if(so=='name')l.sort(function(a,b){return a.n.localeCompare(b.n)});
-var cost=D.p.reduce(function(a,p){return a+p.cost*p.st},0),val=D.p.reduce(function(a,p){return a+p.pr*p.st},0);
-$('sCount').textContent=D.p.length;$('sLow').textContent=low.length;$('sCost').textContent='₹'+Math.round(cost);$('sVal').textContent='₹'+Math.round(val);$('sProf').textContent='₹'+Math.round(val-cost);
-$('lowBanner').innerHTML=low.length?'<div class="warn">⚠️ <b>कम स्टॉक:</b> '+low.slice(0,30).map(function(p){return esc(p.n)+' ('+p.st+')'}).join(', ')+(low.length>30?' ...':'')+'</div>':'';
-var more=l.length>60?'<p style="text-align:center;color:#777">और '+(l.length-60)+' सामान हैं, ऊपर खोज में नाम लिखें</p>':'';
-$('plist').innerHTML=l.slice(0,60).map(function(p){var c=inCart(p.id),m=p.pr-p.cost,pc=p.cost?Math.round(m/p.cost*100):0;return '<div class="card"><div class="row tap" onclick="tapP('+p.id+')">'+(p.ph?'<img class="ph" src="'+p.ph+'">':'<div class="ph0">📦</div>')+'<div style="flex:1"><b>'+esc(p.n)+'</b> '+(p.st<5?'<span class="low">कम स्टॉक</span>':'')+'<br>होलसेल ₹'+p.cost+' · बिक्री ₹'+p.pr+'<br><span class="'+(m>=0?'g':'r')+'">मुनाफ़ा ₹'+Math.round(m*100)/100+(p.cost?' ('+pc+'%)':'')+' प्रति पीस</span> · स्टॉक '+p.st+(p.sup?'<br><small>सप्लायर: '+esc(p.sup)+'</small>':'')+'</div>'+(c?'<div class="badge">'+c+'</div>':'')+'</div><div class="row" style="margin-top:8px;flex-wrap:wrap"><button onclick="stk('+p.id+',-1)">−</button><button onclick="stk('+p.id+',1)">+</button><button onclick="addStock('+p.id+')">📥 स्टॉक जोड़ें</button><button onclick="editP('+p.id+')">✏️</button><button onclick="rateHist('+p.id+')">📈</button><button onclick="delP('+p.id+')">🗑️</button></div></div>'}).join('')+more||'<p>कोई सामान नहीं। ऊपर बटन दबाएं।</p>'}
-function rBar(){var n=D.cart.reduce(function(a,x){return a+x.q},0);var b=$('cbar');if(n&&cur=='home'){b.style.display='flex';$('cbarT').textContent='बिल: '+n+' सामान · कुल ₹'+tot()}else b.style.display='none'}
-function backup(){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(D)],{type:'application/json'}));a.download='dukaan-backup.json';a.click()}
-function restore(i){var f=i.files[0];if(!f)return;var r=new FileReader();r.onload=function(e){try{var x=JSON.parse(e.target.result);if(!x.p)throw 0;D=x;fill();save();rAll();alert('बैकअप वापस आ गया')}catch(err){alert('फ़ाइल सही नहीं है')}i.value=''};r.readAsText(f)}
+function tot(){var s=D.cart.reduce(function(a,x){return a+x.pr*x.q},0),d=Math.min(s,Math.max(0,+(($('disc')||{}).value)||0));return [s,d,s-d]}
+function R(){document.querySelectorAll('nav button').forEach(function(b){b.className=b.dataset.t==T?'on':''});$('v').innerHTML=({home:vH,udhaar:vU,bill:vB,sales:vS})[T]();if(T=='home')lH()}
 
-function waNum(t){t=String(t||'').replace(/\D/g,'');return t.length==10?'91'+t:t}
-function addC(id){editId=id||null;var c=id?D.c.find(function(a){return a.id==id}):{n:'',tel:'',a:'',note:'',ph:''};pend=c.ph||'';
-openS(head(id?'उधार बदलें':'उधार जोड़ें')+'<input id="cn" placeholder="नाम" value="'+esc(c.n)+'"><input id="cp" type="tel" placeholder="फोन" value="'+esc(c.tel)+'"><input id="ca" type="number" placeholder="रकम (₹)" value="'+c.a+'"><textarea id="cnote" rows="2" placeholder="नोट">'+esc(c.note)+'</textarea>'+photoUI()+'<div class="row" style="margin-top:10px"><button style="flex:1" onclick="closeS()">रद्द करें</button><button class="p" style="flex:1" onclick="saveC()">सेव करें</button></div>');
-if(pend){$('pv').src=pend;$('pv').style.display='block'}}
-function saveC(){var n=$('cn').value.trim(),a=+$('ca').value;if(!n){alert('नाम लिखें');return}if(!(a>0)){alert('सही रकम लिखें');return}
-if(editId){var c=D.c.find(function(x){return x.id==editId});c.n=n;c.tel=$('cp').value;c.a=a;c.note=$('cnote').value;c.ph=pend}
-else{var x=D.c.find(function(c){return c.n==n});if(x){x.a+=a;if(pend)x.ph=pend;if($('cnote').value)x.note=$('cnote').value;if($('cp').value)x.tel=$('cp').value}else D.c.push({id:Date.now(),n:n,ph:pend,tel:$('cp').value,a:a,note:$('cnote').value})}
-save();closeS();rAll()}
-function amt(id,mode){var c=D.c.find(function(a){return a.id==id});var v=+prompt(mode=='add'?'कितना और उधार?':'कितने रुपये मिले?',mode=='add'?'':c.a);if(!(v>0))return;c.a=mode=='add'?c.a+v:Math.max(0,c.a-v);save();rAll()}
-function delC(id){if(confirm('इस ग्राहक को हटाएं?')){D.c=D.c.filter(function(a){return a.id!=id});save();rAll()}}
-function rUdhaar(){$('uTot').textContent='₹'+D.c.reduce(function(a,c){return a+c.a},0);
-$('ulist').innerHTML=D.c.map(function(c){var wa='https://wa.me/'+waNum(c.tel)+'?text='+encodeURIComponent('नमस्ते '+c.n+', आपका ₹'+c.a+' बकाया है।');return '<div class="card"><div class="row">'+(c.ph?'<img class="ph" style="border-radius:50%" src="'+c.ph+'">':'<div class="ph0" style="border-radius:50%">'+esc(c.n.charAt(0))+'</div>')+'<div style="flex:1"><b>'+esc(c.n)+'</b><br>बकाया ₹'+c.a+(c.note?'<br><small>'+esc(c.note)+'</small>':'')+'</div>'+(c.a>0?'':'<span>✅ चुकता</span>')+'</div><div class="row" style="margin-top:8px;flex-wrap:wrap"><button onclick="amt('+c.id+',\'add\')">और उधार</button><button class="p" onclick
+function vH(){var low=D.p.filter(function(p){return p.st<5}).length,cost=0,val=0;D.p.forEach(function(p){cost+=p.cost*p.st;val+=p.pr*p.st});
+return '<div class="c">कुल सामान: <b>'+D.p.length+'</b> · कम स्टॉक: <b class="red">'+low+'</b><br>स्टॉक लागत: ₹'+Math.round(cost)+' · बिक्री मूल्य: ₹'+Math.round(val)+'<br>संभावित मुनाफ़ा: <b class="g">₹'+Math.round(val-cost)+'</b></div><button class="p w" data-a="add" style="margin-bottom:10px">+ नया सामान जोड़ें</button><input id="q" placeholder="सामान खोजें" value="'+E(F)+'"><p style="font-size:13px;color:#777;margin:0 0 8px">सामान पर टैप करें, वो बिल में जुड़ जाएगा</p><div id="pl"></div><div class="r" style="margin-top:10px"><button data-a="bk">बैकअप सेव करें</button><button data-a="rs">बैकअप वापस लाएं</button><input id="rf" type="file" accept=".json" style="display:none"></div>'}
+function lH(){var q=F.toLowerCase(),l=D.p.filter(function(p){return p.n.toLowerCase().indexOf(q)>-1});
+$('pl').innerHTML=(l.slice(0,50).map(function(p){var n=inCart(p.id);return '<div class="c"><div class="r" data-a="tap" data-i="'+p.id+'">'+(p.ph?'<img src="'+p.ph+'">':'<div class="nb">📦</div>')+'<div style="flex:1"><b>'+E(p.n)+'</b><br>होलसेल ₹'+p.cost+' · बिक्री ₹'+p.pr+'<br><span class="'+(p.pr>=p.cost?'g':'red')+'">मुनाफ़ा ₹'+(p.pr-p.cost)+'</span> · स्टॉक '+p.st+(p.st<5?' ⚠️':'')+'</div>'+(n?'<b>'+n+'</b>':'')+'</div><div class="r" style="margin-top:8px"><button data-a="sm" data-i="'+p.id+'">−</button><button data-a="sp" data-i="'+p.id+'">+</button><button data-a="ed" data-i="'+p.id+'">✏️</button><button data-a="dp" data-i="'+p.id+'">🗑️</button></div></div>'}).join('')||'<p>कोई सामान नहीं</p>')+(l.length>50?'<p style="text-align:center;color:#777">और '+(l.length-50)+' सामान हैं, खोज में नाम लिखें</p>':'')}
+function fP(id){var p=id?P(id):{n:'',cost:'',pr:'',st:''};eid=id;pic=p.ph||'';
+sh('<h3>'+(id?'सामान बदलें':'नया सामान')+'</h3><input id="n" placeholder="सामान का नाम" value="'+E(p.n)+'"><input id="cs" type="number" placeholder="होलसेल रेट ₹" value="'+p.cost+'"><input id="pr" type="number" placeholder="बिक्री रेट ₹" value="'+p.pr+'"><input id="st" type="number" placeholder="स्टॉक (पीस)" value="'+p.st+'"><input id="ph" type="file" accept="image/*"><img id="pv" src="'+pic+'" style="width:100%;height:auto;max-height:160px;margin-bottom:8px;'+(pic?'':'display:none')+'"><div class="r"><button style="flex:1" data-a="cx">रद्द करें</button><button class="p" style="flex:1" data-a="sv">सेव करें</button></div>')}
+function sv(){var n=$('n').value.trim(),pr=+$('pr').value,cs=+$('cs').value||0,st=+$('st').value||0;if(!n||!pr){alert('नाम और बिक्री रेट भरें');return}
+if(cs>pr&&!confirm('होलसेल रेट बिक्री रेट से ज़्यादा है। फिर भी सेव करें?'))return;
+if(eid){var p=P(eid);p.n=n;p.pr=pr;p.cost=cs;p.st=st;p.ph=pic}else D.p.push({id:Date.now(),n:n,pr:pr,cost:cs,st:st,ph:pic});save();cl();R()}
+function tap(id){var p=P(id);if(!p)return;var x=D.cart.find(function(a){return a.id==id});
+if(x){if(x.q<p.st)x.q++;else{alert('स्टॉक पूरा हो गया');return}}else if(p.st>0)D.cart.push({id:id,n:p.n,pr:p.pr,cost:p.cost,q:1});else{alert('स्टॉक नहीं है');return}save();R()}
+
+function vB(){var t=tot();
+var opts=D.c.map(function(c){return '<option value="'+E(c.n)+'">'}).join('');
+var hist=D.b.slice(-30).reverse().map(function(b){return '<div class="c" data-a="sb" data-i="'+b.id+'"><div class="r"><div style="flex:1"><b>बिल नं. '+b.no+'</b> · '+E(b.cu||'ग्राहक')+'<br><small>'+new Date(b.d).toLocaleString('hi-IN')+'</small></div><div style="text-align:right"><b>₹'+b.t+'</b><br>'+b.m+'</div></div></div>'}).join('')||'<p>कोई बिल नहीं</p>';
+return '<div class="c"><b>कार्ट</b>'+(D.cart.map(function(x){return '<div class="r" style="margin:6px 0"><span style="flex:1">'+E(x.n)+' ₹'+x.pr+'</span><button data-a="cm" data-i="'+x.id+'">−</button><b>'+x.q+'</b><button data-a="cp" data-i="'+x.id+'">+</button></div>'}).join('')||'<p>कार्ट खाली है। होम पर सामान दबाएं।</p>')+'<input id="disc" type="number" placeholder="छूट ₹"><p><b id="ct">कुल: ₹'+t[2]+'</b></p><input id="cn" list="cl" placeholder="ग्राहक का नाम (उधार के लिए ज़रूरी)"><datalist id="cl">'+opts+'</datalist><div class="r"><button class="p" style="flex:1" data-a="mk" data-v="नकद">नकद बिल</button><button class="p" style="flex:1" data-a="mk" data-v="उधार">उधार बिल</button></div></div><h3>बिल इतिहास</h3>'+hist}
+function cq(id,d){var x=D.cart.find(function(a){return a.id==id}),p=P(id);if(!x)return;x.q+=d;if(p&&x.q>p.st)x.q=p.st;if(x.q<1)D.cart=D.cart.filter(function(a){return a.id!=id});save();R()}
+function mk(mode){if(!D.cart.length){alert('कार्ट खाली है');return}var nm=$('cn').value.trim();if(mode=='उधार'&&!nm){alert('उधार के लिए ग्राहक का नाम लिखें');return}
+var t=tot(),pf=D.cart.reduce(function(a,x){return a+(x.pr-x.cost)*x.q},0)-t[1];
+D.cart.forEach(function(x){var p=P(x.id);if(p)p.st=Math.max(0,p.st-x.q)});
+D.seq++;D.b.push({id:Date.now(),no:D.seq,d:Date.now(),cu:nm,m:mode,t:t[2],ds:t[1],pf:pf,it:D.cart.map(function(x){return {n:x.n,q:x.q,pr:x.pr}})});
+if(mode=='उधार'){var c=D.c.find(function(a){return a.n==nm});if(c)c.a+=t[2];else D.c.push({id:Date.now()+1,n:nm,t:'',a:t[2]})}
+D.cart=[];save();R();alert('बिल नं. '+D.seq+' बन गया: ₹'+t[2])}
+function billText(b){return (b.cu?'ग्राहक: '+b.cu+'\n':'')+'बिल नं. '+b.no+'\n'+b.it.map(function(i){return i.n+' x'+i.q+' = ₹'+i.pr*i.q}).join('\n')+(b.ds?'\nछूट: ₹'+b.ds:'')+'\nकुल: ₹'+b.t+' ('+b.m+')'}
+function sb(id){var b=D.b.find(function(a){return a.id==id});if(!b)return;
+sh('<h3>बिल नं. '+b.no+'</h3><div class="c">'+new Date(b.d).toLocaleString('hi-IN')+(b.cu?'<br>ग्राहक: '+E(b.cu):'')+'<hr>'+b.it.map(function(i){return '<div class="r"><span style="flex:1">'+E(i.n)+' x'+i.q+'</span><span>₹'+i.pr*i.q+'</span></div>'}).join('')+(b.ds?'<hr>छूट: ₹'+b.ds:'')+'<hr><b>कुल ₹'+b.t+' ('+b.m+')</b></div><div class="r"><a href="https://wa.me/?text='+encodeURIComponent(billText(b))+'" target="_blank"><button class="p">💬 WhatsApp</button></a><button data-a="db" data-i="'+b.id+'">🗑️ हटाएं</button><button data-a="cx">बंद करें</button></div>')}
+function db2(id){var b=D.b.find(function(a){return a.id==id});if(!b||!confirm('बिल हटाएं? स्टॉक और उधार वापस होंगे'))return;
+b.it.forEach(function(i){var p=D.p.find(function(a){return a.n==i.n});if(p)p.st+=i.q});
+if(b.m=='उधार'){var c=D.c.find(function(a){return a.n==b.cu});if(c)c.a=Math.max(0,c.a-b.t)}
+D.b=D.b.filter(function(a){return a.id!=id});save();cl();R()}
+
+function vU(){return '<div class="c">कुल उधार<br><b style="font-size:22px">₹'+D.c.reduce(function(a,c){return a+c.a},0)+'</b></div><button class="p w" data-a="ac" style="margin-bottom:10px">+ उधार जोड़ें</button>'+(D.c.map(function(c){return '<div class="c"><b>'+E(c.n)+'</b> '+E(c.t||'')+'<br>बकाया ₹'+c.a+(c.a>0?'':' ✅ चुकता')+'<div class="r" style="margin-top:8px"><button data-a="cad" data-i="'+c.id+'">और उधार</button><button class="p" data-a="cpy" data-i="'+c.id+'">पैसे मिले</button><button data-a="cdl" data-i="'+c.id+'">🗑️</button>'+(c.t?'<a href="https://wa.me/'+wn(c.t)+'?text='+encodeURIComponent('नमस्ते '+c.n+', आपका ₹'+c.a+' बकाया है।')+'" target="_blank" style="font-size:22px;text-decoration:none">💬</a>':'')+'</div></div>'}).join('')||'<p>कोई उधार नहीं</p>')}
+function ac(){var n=(prompt('ग्राहक का नाम')||'').trim();if(!n)return;var a=+prompt('कितने रुपये उधार?');if(!(a>0)){alert('सही रकम लिखें');return}var t=prompt('फोन नंबर (ज़रूरी नहीं)')||'';
+var c=D.c.find(function(x){return x.n==n});if(c){c.a+=a;if(t)c.t=t}else D.c.push({id:Date.now(),n:n,t:t,a:a});save();R()}
+function cm(id,add){var c=C(id);var v=+prompt(add?'कितना और उधार?':'कितने रुपये मिले?',add?'':c.a);if(!(v>0))return;c.a=add?c.a+v:Math.max(0,c.a-v);save();R()}
+
+function vS(){var s=sd(PER),l=D.b.filter(function(b){return b.d>=s}),S=function(a){return a.reduce(function(x,b){return x+b.t},0)},m={};
+l.forEach(function(b){b.it.forEach(function(i){m[i.n]=(m[i.n]||0)+i.q})});var top=Object.keys(m).sort(function(a,b){return m[b]-m[a]}).slice(0,5);
+return '<div class="r" style="margin-bottom:10px"><button data-a="per" data-v="1">आज</button><button data-a="per" data-v="7">7 दिन</button><button data-a="per" data-v="30">महीना</button><button data-a="per" data-v="9999">सब</button></div><div class="c">कुल बिक्री: <b>₹'+S(l)+'</b><br>बिल: '+l.length+'<br>नकद: ₹'+S(l.filter(function(b){return b.m=='नकद'}))+'<br>उधार: ₹'+S(l.filter(function(b){return b.m=='उधार'}))+'<br>मुनाफ़ा: <b class="g">₹'+Math.round(l.reduce(function(a,b){return a+b.pf},0))+'</b></div><div class="c"><b>सबसे ज़्यादा बिके</b>'+(top.map(function(k){return '<br>'+E(k)+' — '+m[k]+' पीस'}).join('')||'<br>अभी कोई बिक्री नहीं')+'</div>'}
+
+document.addEventListener('click',function(e){var t=e.target.closest('[data-a]');if(!t)return;var a=t.dataset.a,i=+t.dataset.i,v=t.dataset.v;
+if(a=='tab'){T=t.dataset.t;cl();R();window.scrollTo(0,0)}
+else if(a=='add')fP(0);else if(a=='ed')fP(i);else if(a=='sv')sv();else if(a=='cx')cl();
+else if(a=='tap')tap(i);
+else if(a=='sm'){var p=P(i);p.st=Math.max(0,p.st-1);save();R()}
+else if(a=='sp'){var p2=P(i);p2.st++;save();R()}
+else if(a=='dp'){if(confirm('हटाएं?')){D.p=D.p.filter(function(x){return x.id!=i});D.cart=D.cart.filter(function(x){return x.id!=i});save();R()}}
+else if(a=='cm')cq(i,-1);else if(a=='cp')cq(i,1);else if(a=='mk')mk(v);
+else if(a=='sb')sb(i);else if(a=='db')db2(i);
+else if(a=='ac')ac();else if(a=='cad')cm(i,true);else if(a=='cpy')cm(i,false);
+else if(a=='cdl'){if(confirm('इस ग्राहक को हटाएं?')){D.c=D.c.filter(function(x){return x.id!=i});save();R()}}
+else if(a=='per'){PER=+v;R()}
+else if(a=='bk'){var l=document.createElement('a');l.href=URL.createObjectURL(new Blob([JSON.stringify(D)],{type:'application/json'}));l.download='dukaan-backup.json';l.click()}
+else if(a=='rs')$('rf').click()});
+document.addEventListener('input',function(e){if(e.target.id=='q'){F=e.target.value;lH()}else if(e.target.id=='disc')$('ct').textContent='कुल: ₹'+tot()[2]});
+document.addEventListener('change',function(e){var f=e.target.files&&e.target.files[0];if(!f)return;var r=new FileReader();
+if(e.target.id=='rf'){r.onload=function(){try{var x=JSON.parse(r.result);if(!x.p)throw 0;
+D={p:x.p.map(function(p){return {id:p.id,n:p.n,pr:p.pr,cost:p.cost||0,st:p.st||0,ph:p.ph||''}}),c:(x.c||[]).map(function(c){return {id:c.id,n:c.n,t:c.t||c.tel||'',a:c.a||0}}),b:(x.b||[]).map(function(b){return {id:b.id,no:b.no,d:b.d,cu:b.cu||b.cust||'',m:b.m||b.mode,t:b.t,ds:b.ds||b.disc||0,pf:b.pf||b.profit||0,it:b.it||b.items||[]}}),cart:[],seq:x.seq||0};
+save();R();alert('बैकअप वापस आ गया')}catch(z){alert('फ़ाइल सही नहीं है')}};r.readAsText(f)}
+else if(e.target.id=='ph'){r.onload=function(){var im=new Image();im.onload=function(){var s=Math.min(1,320/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);pic=c.toDataURL('image/jpeg',.7);$('pv').src=pic;$('pv').style.display='block'};im.src=r.result};r.readAsDataURL(f)}});
+load(R);
+</script></body></html>
